@@ -21,3 +21,5 @@ __pycache__/
 .quarto/
 /.quarto/
 *_files/libs/
+
+**/*.quarto_ipynb

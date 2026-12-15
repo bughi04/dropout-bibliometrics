@@ -4,7 +4,7 @@ All numbers, clusters and maps come from bibliometrix (scripts/07_synthesis.R, s
 this script only redraws them. Colours: Okabe-Ito colour-blind-safe palette; every cluster is
 also labelled directly, so colour is never the only cue.
 """
-import os, math, csv
+import os, sys, math, csv
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -12,6 +12,15 @@ from matplotlib.patches import FancyBboxPatch, PathPatch
 from matplotlib.path import Path
 import networkx as nx
 from adjustText import adjust_text
+import numpy as np
+
+np.random.seed(2026)
+# Reproducible figures: adjustText stops after 1 second by default, so label positions would
+# depend on CPU speed; it is given a fixed number of iterations instead (iter_lim below), and
+# Python's string hashing is fixed so that set and dict orders are the same on every run.
+if os.environ.get("PYTHONHASHSEED") != "0":
+    os.environ["PYTHONHASHSEED"] = "0"
+    os.execv(sys.executable, [sys.executable] + sys.argv)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FD, TB, OUT = (os.path.join(ROOT, "output", d) for d in ("figdata", "tables", "figures"))
@@ -61,7 +70,7 @@ def network(name, out, size=(7.2, 5.4), k=None, min_w=None, cluster_names=None, 
                    lw=1, zorder=2, alpha=0.95)
         texts.append(ax.text(*pos[n], d["label"], fontsize=7.2, color=INK, zorder=3,
                              ha="center", va="center"))
-    adjust_text(texts, ax=ax, expand=(1.15, 1.35), arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.4))
+    adjust_text(texts, ax=ax, iter_lim=2000, expand=(1.15, 1.35), arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.4))
     if cluster_names:
         handles = [plt.Line2D([], [], marker="o", ls="", color=PAL[i], ms=7, label=f"{i+1}. {t}")
                    for i, t in enumerate(cluster_names)]
@@ -96,7 +105,7 @@ def thematic_map(clusters_csv, words_csv, out, title=None, size=(6.8, 5.0), nlab
         texts.append(ax.text(x, y, words[0] + "\n" + "\n".join(words[1:]), fontsize=7.2, color=INK, ha="center",
                              va="center", zorder=3, linespacing=1.1,
                              bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=col, lw=0.8, alpha=0.9)))
-    adjust_text(texts, ax=ax, expand=(1.05, 1.2), arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.5))
+    adjust_text(texts, ax=ax, iter_lim=2000, expand=(1.05, 1.2), arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.5))
     ax.set_xlim(min(xs) - pad - 0.3, max(xs) + pad + 0.3); ax.set_ylim(min(ys) - pad - 0.3, max(ys) + pad + 0.3)
     ax.set_xlabel("Relevance degree (centrality rank)"); ax.set_ylabel("Development degree (density rank)")
     ax.set_xticks([]); ax.set_yticks([])
@@ -116,7 +125,7 @@ def factorial(out):
         c = int(r["clust"]); x, y = float(r["Dim1"]), float(r["Dim2"])
         ax.scatter(x, y, s=22, color=PAL[c - 1], zorder=2)
         texts.append(ax.text(x, y, r["term"], fontsize=6.4, color=PAL[c - 1] if c != 5 else INK, zorder=3))
-    adjust_text(texts, ax=ax, expand=(1.1, 1.3), arrowprops=dict(arrowstyle="-", color=EDGE, lw=0.4))
+    adjust_text(texts, ax=ax, iter_lim=2000, expand=(1.1, 1.3), arrowprops=dict(arrowstyle="-", color=EDGE, lw=0.4))
     handles = [plt.Line2D([], [], marker="o", ls="", color=PAL[i - 1], ms=6, label=f"{i}. {t}") for i, t in names.items()]
     ax.legend(handles=handles, loc="upper right", frameon=False, fontsize=7.5)
     ax.set_xlabel("Dim 1 (46.17% of inertia)"); ax.set_ylabel("Dim 2 (21.24% of inertia)")
