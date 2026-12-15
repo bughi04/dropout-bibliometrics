@@ -91,7 +91,3 @@ graphical_abstract/  TikZ graphical abstract + highlights   tests/         downl
 index.qmd, site/     Quarto website source                   docs/          rendered website
 environment.yml      conda environment                       requirements.txt  Python venv
 ```
-
-## Licence
-
-Code: MIT (see `LICENSE`). Data in `data/`: OpenAlex, CC0. Text and figures: CC BY 4.0.
