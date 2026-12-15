@@ -968,6 +968,13 @@ figures written
 ]
 }
 
+=== 12 PRISMA 2020 flow diagram
+Warning message:
+In PRISMA_flowdiagram(d, interactive = FALSE, previous = FALSE,  : 2.75
+[1] "<repo>/output/figures/prisma_flow.svg"
+[1] "<repo>/output/figures/prisma_flow.png"
+PRISMA flow diagram written: output/figures/prisma_flow.{svg,png}
+
 === 11 compare with reference values
   PASS  main_information
   PASS  annual_production
@@ -983,3 +990,7 @@ figures written
   PASS  coupling_clusters
   PASS  rpys_top5
 13 of 13 checks match the published reference values
+
+real	3m5.270s
+user	2m3.160s
+sys	0m2.537s

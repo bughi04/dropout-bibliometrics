@@ -18,8 +18,9 @@ bash run_all.sh                              # about 3 minutes; ends with 13 che
 
 The last step compares every key result with the published reference values and prints
 `13 of 13 checks match the published reference values`. A complete run in a freshly created
-environment was done on 15 Dec 2026 (Linux x86-64); its log is in
-`reference_values/test_run_2026-12-15.log`.
+environment was done on 15 Dec 2026 (Linux x86-64), from a checkout with all results deleted:
+every regenerated table, cleaned file and figure was byte-identical to the committed one. The
+log is in `reference_values/test_run_2026-12-15.log`.
 
 `SKIP_OPENREFINE=1 bash run_all.sh` reruns everything except the OpenRefine step, using the
 cleaned tables committed in `data/clean/`.

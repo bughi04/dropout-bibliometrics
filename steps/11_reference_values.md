@@ -25,6 +25,9 @@ them:
 | `coupling_clusters` | coupling cluster sizes and local impact |
 | `rpys_top5` | the five strongest RPYS peaks |
 
-A full run from the snapshot in a fresh environment (15 Dec 2026) gave **13 of 13 PASS**.
+A full run from the snapshot in a freshly created environment (15 Dec 2026), starting from a
+checkout with `output/`, `data/clean/` and the OpenRefine results deleted, gave **13 of 13 PASS**,
+and every regenerated file in `output/`, `data/clean/` and `openrefine/` was byte-identical to
+the committed one (figures included). Log: `reference_values/test_run_2026-12-15.log`.
 If you refresh the data with step 00, the checks are expected to fail, because OpenAlex has
 changed; the report then shows which parts of the study moved.

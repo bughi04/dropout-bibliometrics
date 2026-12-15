@@ -44,8 +44,8 @@ bash run_all.sh                         # ~3 min; last line: "13 of 13 checks ma
 * `python tests/test_download_mock.py` tests the OpenAlex download script offline.
 
 **Tested** on 15 Dec 2026 (Linux x86-64): the conda environment and the Python venv were created
-from scratch from these files and the full pipeline, OpenRefine included, reproduced all
-reference values (log: [`reference_values/test_run_2026-12-15.log`](reference_values/test_run_2026-12-15.log)).
+from scratch from these files and the full pipeline, OpenRefine included, regenerated every
+result byte-for-byte (log: [`reference_values/test_run_2026-12-15.log`](reference_values/test_run_2026-12-15.log)).
 
 ## The pipeline
 
