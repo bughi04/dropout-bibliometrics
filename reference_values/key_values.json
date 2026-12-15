@@ -1,0 +1,579 @@
+{
+ "main_information": {
+  "Timespan": "2015:2024",
+  "Sources (Journals, Books, etc)": "421",
+  "Documents": "588",
+  "Annual Growth Rate %": "13.87",
+  "Document Average Age": "5.37",
+  "Average citations per doc": "35.83",
+  "Average citations per year per doc": "6.141",
+  "References": "13207",
+  "article": "536",
+  "book-chapter": "36",
+  "review": "16",
+  "Keywords Plus (ID)": "561",
+  "Author's Keywords (DE)": "1966",
+  "Authors": "1663",
+  "Author Appearances": "1855",
+  "Authors of single-authored docs": "95",
+  "Single-authored docs": "101",
+  "Documents per Author": "0.354",
+  "Co-Authors per Doc": "3.15",
+  "International co-authorships %": "15.48"
+ },
+ "annual_production": {
+  "2015": 32,
+  "2016": 29,
+  "2017": 34,
+  "2018": 41,
+  "2019": 58,
+  "2020": 70,
+  "2021": 57,
+  "2022": 74,
+  "2023": 90,
+  "2024": 103
+ },
+ "screening_excluded": {
+  "duplicate": 7,
+  "non-English title": 9,
+  "off-topic": 8,
+  "school-level only": 6
+ },
+ "cleaning_summary": [
+  {
+   "field": "keywords",
+   "rows": "4993",
+   "distinct_before": "2065",
+   "distinct_after": "1966",
+   "cells_changed": "274",
+   "merge_groups": "20",
+   "clusters_fingerprint": "0",
+   "clusters_ngram-fingerprint": "0",
+   "clusters_metaphone3": "147",
+   "clusters_levenshtein": "3"
+  },
+  {
+   "field": "authors",
+   "rows": "1851",
+   "distinct_before": "1678",
+   "distinct_after": "1673",
+   "cells_changed": "5",
+   "merge_groups": "5",
+   "clusters_fingerprint": "0",
+   "clusters_ngram-fingerprint": "3",
+   "clusters_metaphone3": "15",
+   "clusters_levenshtein": "4"
+  },
+  {
+   "field": "affiliations",
+   "rows": "1749",
+   "distinct_before": "650",
+   "distinct_after": "648",
+   "cells_changed": "10",
+   "merge_groups": "2",
+   "clusters_fingerprint": "0",
+   "clusters_ngram-fingerprint": "0",
+   "clusters_metaphone3": "44",
+   "clusters_levenshtein": "0"
+  },
+  {
+   "field": "sources",
+   "rows": "576",
+   "distinct_before": "421",
+   "distinct_after": "421",
+   "cells_changed": "0",
+   "merge_groups": "0",
+   "clusters_fingerprint": "0",
+   "clusters_ngram-fingerprint": "0",
+   "clusters_metaphone3": "27",
+   "clusters_levenshtein": "0"
+  }
+ ],
+ "local_cited_documents_top10": [
+  [
+   "KEMPER L, 2020",
+   29,
+   267
+  ],
+  [
+   "RESPONDEK L, 2017",
+   17,
+   298
+  ],
+  [
+   "YU CH, 2021",
+   17,
+   122
+  ],
+  [
+   "ORTIZ-LOZANO JM, 2018",
+   15,
+   154
+  ],
+  [
+   "BEHR A, 2020",
+   15,
+   312
+  ],
+  [
+   "FERNÁNDEZ-GARCÍA AJ, 2021",
+   15,
+   110
+  ],
+  [
+   "AINA C, 2021",
+   15,
+   321
+  ],
+  [
+   "MUBARAK AA, 2020",
+   14,
+   240
+  ],
+  [
+   "OPAZO D, 2021",
+   13,
+   78
+  ],
+  [
+   "ABU-ODA GS, 2015",
+   12,
+   100
+  ]
+ ],
+ "local_cited_references_top15": [
+  [
+   "TINTO V, 1975, REV EDUC RES, V45, P89",
+   141
+  ],
+  [
+   "SPADY WG, 1970, INTER, V1, P64",
+   42
+  ],
+  [
+   "TINTO V, 1994, UNIV CHICA PRESS EBOOK",
+   37
+  ],
+  [
+   "BEAN JP, 1985, REV EDUC RES, V55, P485",
+   34
+  ],
+  [
+   "BEAN JP, 1980, RES HIGHE EDUC, V12, P155",
+   33
+  ],
+  [
+   "TINTO V, 2006, J COLLE STUDE RETEN RES THEOR & PRACT, V8, P1",
+   33
+  ],
+  [
+   "AULCK LS, 2016, ARXIV",
+   32
+  ],
+  [
+   "BREIMAN L, 2001, MACHI LEARN, V45, P5",
+   30
+  ],
+  [
+   "DELEN D, 2010, DECIS SUPPO SYST, V49, P498",
+   30
+  ],
+  [
+   "KEMPER L, 2020, EUR J HIGHE EDUC, V10, P28",
+   29
+  ],
+  [
+   "ROMERO C, 2010, IEEE TRANS SYST MAN CYBER PART C (APPL REVIE, V40, P601",
+   28
+  ],
+  [
+   "CABRERA AF, 1993, THE J HIGHE EDUC, V64, P123",
+   27
+  ],
+  [
+   "BONIFRO FD, 2020, LECTU NOTES COMPUT SCI, P129",
+   26
+  ],
+  [
+   "DEKKER GG, 2009, TU/E RES PORTA, P41",
+   26
+  ],
+  [
+   "HEUBLEIN U, 2014, EUR J EDUC, V49, P497",
+   24
+  ]
+ ],
+ "cooccurrence_clusters": [
+  [
+   "academic performance",
+   "covid-19 pandemic",
+   "dropout intention",
+   "first-year students",
+   "gender differences",
+   "grade point average",
+   "school dropout",
+   "social integration",
+   "socioeconomic factors",
+   "student engagement",
+   "student motivation",
+   "student persistence",
+   "student retention",
+   "student satisfaction",
+   "undergraduate students",
+   "university dropout",
+   "university students"
+  ],
+  [
+   "at-risk students",
+   "boosting",
+   "class imbalance",
+   "decision tree",
+   "dropout risk factors",
+   "educational data mining",
+   "explainable ai",
+   "feature selection",
+   "higher education",
+   "logistic regression",
+   "machine learning",
+   "naive bayes",
+   "neural networks",
+   "random forest",
+   "student attrition",
+   "student dropout prediction",
+   "student performance prediction",
+   "support vector machine"
+  ],
+  [
+   "distance education",
+   "early warning systems",
+   "learning analytics",
+   "online learning",
+   "school dropout prevention"
+  ]
+ ],
+ "cocitation_clusters": [
+  [
+   "aina c 2012 highe educ",
+   "behr a 2020 rev educ",
+   "belloc f 2009 highe educ",
+   "ghignoni e 2016 highe educ"
+  ],
+  [
+   "aljohani o 2016 highe educ stud",
+   "bean jp 1980 res highe educ",
+   "bean jp 1985 am educ res j",
+   "bean jp 1985 rev educ res",
+   "cabrera af 1993 the j highe educ",
+   "pascarella et 1980 the j highe educ",
+   "spady wg 1970 inter",
+   "tinto v 1975 rev educ res",
+   "tinto v 1994 univ chica press ebook",
+   "tinto v 2006 j colle stude reten res theor & pract",
+   "tinto v 2015 j colle stude reten res theor & pract"
+  ],
+  [
+   "aulck ls 2016 arxiv",
+   "bonifro fd 2020 lectu notes comput sci p129",
+   "breiman l 2001 machi learn",
+   "dekker gg 2009 tu/e res porta p41",
+   "delen d 2010 decis suppo syst",
+   "delen d 2011 j colle stude reten res theor & pract",
+   "kemper l 2020 eur j highe educ",
+   "nagy m 2018 ieee int conf intel eng syst (ines p000389",
+   "romero c 2010 ieee trans syst man cyber part c (appl revie",
+   "yükseltürk e 2014 eur j open dista e-lea"
+  ],
+  [
+   "heublein u 2014 eur j educ",
+   "respondek l 2017 front psychol",
+   "richardson ma 2012 psychol bull",
+   "robbins sb 2004 psychol bull",
+   "vossensteyn h 2015 nva (nasj viten"
+  ]
+ ],
+ "country_clusters": [
+  [
+   "australia",
+   "france",
+   "indonesia",
+   "malaysia",
+   "viet nam"
+  ],
+  [
+   "belgium",
+   "china",
+   "italy",
+   "netherlands",
+   "nigeria",
+   "south africa",
+   "thailand",
+   "united kindom"
+  ],
+  [
+   "brazil",
+   "norway",
+   "portugal",
+   "serbia",
+   "taiwan"
+  ],
+  [
+   "canada",
+   "germany",
+   "israel",
+   "saudi arabia",
+   "switzerland",
+   "turkey",
+   "united arab emirates",
+   "usa"
+  ],
+  [
+   "chile",
+   "colombia",
+   "ecuador",
+   "hungary",
+   "india",
+   "mexico",
+   "peru",
+   "spain"
+  ]
+ ],
+ "thematic_map": [
+  [
+   "academic performance",
+   317,
+   8,
+   6
+  ],
+  [
+   "at-risk students",
+   671,
+   9,
+   2
+  ],
+  [
+   "distance education",
+   91,
+   2,
+   3
+  ],
+  [
+   "dropout intention",
+   136,
+   7,
+   8
+  ],
+  [
+   "educational data mining",
+   198,
+   5,
+   4
+  ],
+  [
+   "first-year students",
+   214,
+   6,
+   7
+  ],
+  [
+   "school dropout prevention",
+   78,
+   3,
+   1
+  ],
+  [
+   "sociodemographic factors",
+   33,
+   1,
+   9
+  ],
+  [
+   "student persistence",
+   103,
+   4,
+   5
+  ]
+ ],
+ "thematic_evolution_nodes": [
+  [
+   "1",
+   "academic libraries",
+   37
+  ],
+  [
+   "1",
+   "academic performance",
+   92
+  ],
+  [
+   "1",
+   "causes of dropout",
+   34
+  ],
+  [
+   "1",
+   "decision tree",
+   76
+  ],
+  [
+   "1",
+   "dropout risk factors",
+   51
+  ],
+  [
+   "1",
+   "educational data mining",
+   41
+  ],
+  [
+   "1",
+   "first-year students",
+   79
+  ],
+  [
+   "1",
+   "grade point average",
+   70
+  ],
+  [
+   "1",
+   "learning analytics",
+   62
+  ],
+  [
+   "1",
+   "predictors of retention",
+   49
+  ],
+  [
+   "2",
+   "academic performance",
+   98
+  ],
+  [
+   "2",
+   "decision tree",
+   274
+  ],
+  [
+   "2",
+   "dropout risk factors",
+   54
+  ],
+  [
+   "2",
+   "first-year students",
+   98
+  ],
+  [
+   "2",
+   "prediction model",
+   21
+  ],
+  [
+   "2",
+   "school failure",
+   36
+  ],
+  [
+   "2",
+   "social integration",
+   50
+  ],
+  [
+   "2",
+   "student persistence",
+   17
+  ],
+  [
+   "2",
+   "student satisfaction",
+   39
+  ],
+  [
+   "3",
+   "academic performance",
+   154
+  ],
+  [
+   "3",
+   "at-risk students",
+   149
+  ],
+  [
+   "3",
+   "covid-19 pandemic",
+   41
+  ],
+  [
+   "3",
+   "educational data mining",
+   64
+  ],
+  [
+   "3",
+   "first-year students",
+   61
+  ],
+  [
+   "3",
+   "random forest",
+   139
+  ],
+  [
+   "3",
+   "socioeconomic factors",
+   32
+  ],
+  [
+   "3",
+   "student engagement",
+   34
+  ],
+  [
+   "3",
+   "student motivation",
+   19
+  ]
+ ],
+ "coupling_clusters": [
+  [
+   14,
+   3.5
+  ],
+  [
+   143,
+   2.51
+  ],
+  [
+   143,
+   2.81
+  ]
+ ],
+ "rpys_top5": [
+  [
+   2009,
+   653,
+   183
+  ],
+  [
+   2010,
+   671,
+   178
+  ],
+  [
+   2012,
+   820,
+   149
+  ],
+  [
+   1975,
+   166,
+   144
+  ],
+  [
+   2001,
+   281,
+   129
+  ]
+ ]
+}

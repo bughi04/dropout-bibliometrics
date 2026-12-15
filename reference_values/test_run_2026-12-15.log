@@ -1,0 +1,985 @@
+
+=== 01 import OpenAlex JSON into bibliometrix
+Records in the OpenAlex export: 618 
+
+Converting your openalex_api collection into a bibliographic dataframe
+
+Done!
+
+Converted: 618 records, 56 fields
+ [1] "id_oa"                       "DI"                         
+ [3] "TI"                          "LA"                         
+ [5] "display_name"                "PY"                         
+ [7] "publication_date"            "DT"                         
+ [9] "countries_distinct_count"    "institutions_distinct_count"
+[11] "NR"                          "TC"                         
+[13] "AU_ID"                       "AU"                         
+[15] "OI"                          "AU_POSITION"                
+[17] "C1"                          "C1_ID"                      
+[19] "AU_CORR"                     "AU_CORR_ID"                 
+[21] "AU1_UN"                      "RP"                         
+[23] "SO"                          "IS"                         
+[25] "is_oa"                       "oa_status"                  
+[27] "URL"                         "AB"                         
+[29] "CR"                          "grants"                     
+[31] "SDG"                         "sdg_id"                     
+[33] "sdg_score"                   "MESH"                       
+[35] "KW_Merged"                   "DE"                         
+[37] "ID_raw"                      "topics"                     
+[39] "yearly_citations"            "fwci"                       
+[41] "apc_value"                   "apc_currency"               
+[43] "has_fulltext"                "AF"                         
+[45] "C3"                          "AU_UN"                      
+[47] "DB"                          "AB_raw"                     
+[49] "TI_raw"                      "DE_raw"                     
+[51] "AU_CO"                       "AU1_CO"                     
+[53] "AU_FLAG"                     "ID"                         
+[55] "SR_FULL"                     "SR"                         
+Retrieved on 2026-12-02T09:35:12.595Z : 618 records
+
+=== 02 title screening and duplicates
+
+non-English title         off-topic school-level only 
+                9                 8                 6 
+Included after title screening: 595 
+Included after removing 7 duplicates: 588 
+                        stage   n
+1 records_identified_openalex 618
+2          duplicates_removed   7
+3            records_screened 611
+4  excluded_non_english_title   9
+5          excluded_off_topic   8
+6  excluded_school_level_only   6
+7      records_excluded_total  23
+8            studies_included 588
+
+=== 03 export fields for OpenRefine
+authors rows: 1851  misaligned records: 4 
+
+=== 04 OpenRefine cleaning
+OpenRefine {"version":"3.10-SNAPSHOT","revision":"TRUNK","full_version":"3.10-SNAPSHOT [TRUNK]","full_name":"OpenRefine 3.10-SNAPSHOT [TRUNK]","java_vm_name":"OpenJDK 64-Bit Server VM","java_vm_version":"21.0.13.1-condaforge","java_runtime_name":"OpenJDK Runtime Environment","java_runtime_version":"21.0.13.1-condaforge","display_new_version_notice":"true","module_names":["core","database","jython","pc-axis","wikidata"]} is up on port 3333
+{'field': 'keywords', 'rows': 4993, 'distinct_before': 2065, 'distinct_after': 1966, 'cells_changed': 274, 'merge_groups': 20, 'clusters_fingerprint': 0, 'clusters_ngram-fingerprint': 0, 'clusters_metaphone3': 147, 'clusters_levenshtein': 3}
+{'field': 'authors', 'rows': 1851, 'distinct_before': 1678, 'distinct_after': 1673, 'cells_changed': 5, 'merge_groups': 5, 'clusters_fingerprint': 0, 'clusters_ngram-fingerprint': 3, 'clusters_metaphone3': 15, 'clusters_levenshtein': 4}
+{'field': 'affiliations', 'rows': 1749, 'distinct_before': 650, 'distinct_after': 648, 'cells_changed': 10, 'merge_groups': 2, 'clusters_fingerprint': 0, 'clusters_ngram-fingerprint': 0, 'clusters_metaphone3': 44, 'clusters_levenshtein': 0}
+{'field': 'sources', 'rows': 576, 'distinct_before': 421, 'distinct_after': 421, 'cells_changed': 0, 'merge_groups': 0, 'clusters_fingerprint': 0, 'clusters_ngram-fingerprint': 0, 'clusters_metaphone3': 27, 'clusters_levenshtein': 0}
+accepted cluster merges: 21 of 243 proposed clusters
+
+=== 05 apply cleaning, build cited references
+author merged: HANG B -> HANG BTT 
+author merged: MENCHACA JL -> LARIA-MENCHACA J 
+author merged: BERRONES MGT -> TREVIÑO-BERRONES MG 
+author merged: GUZMÁN A -> RINCÓN AG 
+author merged: CRUZ R -> DA CRUZ RC 
+Cited references: 19413 citations, 13202 distinct works, 13264 resolved to author/year/source strings
+Records: 588  distinct keywords: 1966 
+Example CR: ASTIN AW, 1993 
+
+=== 06 descriptive analyses
+                          Description   Results
+1         MAIN INFORMATION ABOUT DATA          
+2                            Timespan 2015:2024
+3      Sources (Journals, Books, etc)       421
+4                           Documents       588
+5                Annual Growth Rate %     13.87
+6                Document Average Age      5.37
+7           Average citations per doc     35.83
+8  Average citations per year per doc     6.141
+9                          References     13207
+10                     DOCUMENT TYPES          
+11                            article       536
+12                       book-chapter        36
+13                             review        16
+14                  DOCUMENT CONTENTS          
+15                 Keywords Plus (ID)       561
+16             Author's Keywords (DE)      1966
+17                            AUTHORS          
+18                            Authors      1663
+19                 Author Appearances      1855
+20    Authors of single-authored docs        95
+21              AUTHORS COLLABORATION          
+22               Single-authored docs       101
+23               Documents per Author     0.354
+24                 Co-Authors per Doc      3.15
+25     International co-authorships %     15.48
+26                                             
+
+Zone 1 Zone 2 Zone 3 
+    56    174    191 
+                                                                    SO Rank Freq cumFreq   Zone
+1                                               FRONTIERS IN EDUCATION    1   14      14 Zone 1
+2      JOURNAL OF COLLEGE STUDENT RETENTION RESEARCH THEORY & PRACTICE    2   13      27 Zone 1
+3                                                       SUSTAINABILITY    3    8      35 Zone 1
+4                                                          IEEE ACCESS    4    7      42 Zone 1
+5                                                     APPLIED SCIENCES    5    6      48 Zone 1
+6  INTERNATIONAL JOURNAL OF ADVANCED COMPUTER SCIENCE AND APPLICATIONS    6    6      54 Zone 1
+7                                                             PLOS ONE    7    6      60 Zone 1
+8                                                      SPRINGER EBOOKS    8    6      66 Zone 1
+9                                          STUDIES IN HIGHER EDUCATION    9    6      72 Zone 1
+10                              EDUCATION AND INFORMATION TECHNOLOGIES   10    5      77 Zone 1
+11                          IEEE TRANSACTIONS ON LEARNING TECHNOLOGIES   11    5      82 Zone 1
+12                                                  EDUCATION SCIENCES   12    4      86 Zone 1
+                                                                Element h_index g_index   m_index  TC NP PY_start
+113                                              FRONTIERS IN EDUCATION      11      14 1.3750000 635 14     2019
+231     JOURNAL OF COLLEGE STUDENT RETENTION RESEARCH THEORY & PRACTICE      10      13 0.8333333 770 13     2015
+374                                                      SUSTAINABILITY       8       8 0.8888889 582  8     2018
+131                                                         IEEE ACCESS       7       7 1.1666667 512  7     2021
+22                                                     APPLIED SCIENCES       6       6 1.0000000 633  6     2021
+314                                                            PLOS ONE       6       6 0.7500000 431  6     2019
+160 INTERNATIONAL JOURNAL OF ADVANCED COMPUTER SCIENCE AND APPLICATIONS       6       6 0.7500000 216  6     2019
+373                                         STUDIES IN HIGHER EDUCATION       6       6 0.7500000 204  6     2019
+136                          IEEE TRANSACTIONS ON LEARNING TECHNOLOGIES       5       5 0.6250000 285  5     2019
+82                               EDUCATION AND INFORMATION TECHNOLOGIES       5       5 0.8333333 271  5     2021
+Lotka beta: 3.771561  C: 0.8762828  R2: 0.9755609  p (KS vs theoretical): 0.3291164 
+  Documents written N. of Authors Proportion of Authors
+1                 1          1509           0.906306306
+2                 2           134           0.080480480
+3                 3            17           0.010210210
+4                 5             2           0.001201201
+5                 6             3           0.001801802
+         Element h_index g_index   m_index  TC NP PY_start
+153  BERNARDO AB       6       6 0.7500000 342  6     2019
+631    HUIJSER H       4       6 0.3333333 137  6     2015
+1566      WEST D       4       6 0.3333333 137  6     2015
+591      HEATH D       4       5 0.3333333 136  5     2015
+902      MASCI C       3       3 0.5000000 200  3     2021
+40       ALBÁN M       3       3 0.3333333 178  3     2018
+909   MAURICIO D       3       3 0.3333333 178  3     2018
+235  CANNISTRÀ M       3       3 0.5000000 128  3     2021
+1350    SINGH HP       3       3 0.6000000 110  3     2022
+1253     ROTEM N       3       3 0.4285714  93  3     2020
+                                          AFF  n
+1                      UNIVERSIDAD DE GRANADA 21
+2                    TECNOLÓGICO DE MONTERREY 18
+3                       UNIVERSIDAD DE OVIEDO 18
+4                               AMSTERDAM UMC 17
+5                       POLITECNICO DI MILANO 15
+6                      UNIVERSITY OF TÜBINGEN 14
+7         AUTONOMOUS UNIVERSITY OF TAMAULIPAS 12
+8  UNIVERSIDADE TECNOLÓGICA FEDERAL DO PARANÁ 12
+9             UNIVERSITAT OBERTA DE CATALUNYA 12
+10               VRIJE UNIVERSITEIT AMSTERDAM 12
+         Country Articles   Freq SCP MCP MCP_Ratio
+1  NA                 139 0.2364 138   1   0.00719
+2  USA                 77 0.1310  71   6   0.07792
+3  SPAIN               31 0.0527  25   6   0.19355
+4  GERMANY             28 0.0476  25   3   0.10714
+5  BRAZIL              22 0.0374  20   2   0.09091
+6  ITALY               18 0.0306  13   5   0.27778
+7  SOUTH KOREA         15 0.0255  15   0   0.00000
+8  UNITED KINDOM       14 0.0238  10   4   0.28571
+9  AUSTRALIA           12 0.0204   8   4   0.33333
+10 COLOMBIA            12 0.0204   6   6   0.50000
+                          Paper                           DOI Year LCS GCS
+197            KEMPER L, 2020,  10.1080/21568235.2020.1718520 2020  29 267
+65          RESPONDEK L, 2017,       10.3389/fpsyg.2017.00243 2017  17 298
+269               YU CH, 2021,     10.6339/jds.2010.08(2).574 2021  17 122
+96      ORTIZ-LOZANO JM, 2018,  10.1080/14703297.2018.1502090 2018  15 154
+199              BEHR A, 2020,              10.1002/rev3.3202 2020  15 312
+274 FERNÁNDEZ-GARCÍA AJ, 2021,    10.1109/access.2021.3115851 2021  15 110
+286              AINA C, 2021,     10.1016/j.seps.2021.101102 2021  15 321
+231          MUBARAK AA, 2020,  10.1080/10494820.2020.1727529 2020  14 240
+281             OPAZO D, 2021,            10.3390/math9202599 2021  13  78
+1            ABU-ODA GS, 2015,        10.5121/ijdkp.2015.5102 2015  12 100
+                                                                                                        CR   n
+1                                     TINTO V, 1975, REV EDUC RES, V45, P89, DOI 10.3102/00346543045001089 141
+2                                                   SPADY WG, 1970, INTER, V1, P64, DOI 10.1007/BF02214313  42
+3                        TINTO V, 1994, UNIV CHICA PRESS EBOOK, DOI 10.7208/CHICAGO/9780226922461.001.0001  37
+4                                    BEAN JP, 1985, REV EDUC RES, V55, P485, DOI 10.3102/00346543055004485  34
+5                                         BEAN JP, 1980, RES HIGHE EDUC, V12, P155, DOI 10.1007/BF00976194  33
+6            TINTO V, 2006, J COLLE STUDE RETEN RES THEOR & PRACT, V8, P1, DOI 10.2190/4YNU-4TMB-22DJ-AN4W  33
+7                                                     AULCK LS, 2016, ARXIV, DOI 10.48550/ARXIV.1606.06364  32
+8                                       BREIMAN L, 2001, MACHI LEARN, V45, P5, DOI 10.1023/A:1010933404324  30
+9                                DELEN D, 2010, DECIS SUPPO SYST, V49, P498, DOI 10.1016/J.DSS.2010.06.003  30
+10                           KEMPER L, 2020, EUR J HIGHE EDUC, V10, P28, DOI 10.1080/21568235.2020.1718520  29
+11 ROMERO C, 2010, IEEE TRANS SYST MAN CYBER PART C (APPL REVIE, V40, P601, DOI 10.1109/TSMCC.2010.2053532  28
+12                       CABRERA AF, 1993, THE J HIGHE EDUC, V64, P123, DOI 10.1080/00221546.1993.11778419  27
+13                        BONIFRO FD, 2020, LECTU NOTES COMPUT SCI, P129, DOI 10.1007/978-3-030-52237-7_11  26
+14                                                                    DEKKER GG, 2009, TU/E RES PORTA, P41  26
+15                                         HEUBLEIN U, 2014, EUR J EDUC, V49, P497, DOI 10.1111/EJED.12097  24
+
+=== 07 SYNTHESIS analyses
+null device 
+          1 
+                           vertex cluster pagerank_centrality
+1               student retention       1         0.086777790
+4                  school dropout       1         0.051213519
+6            academic performance       1         0.045806431
+7              university dropout       1         0.034066351
+8             university students       1         0.031785907
+9             first-year students       1         0.032418177
+15         undergraduate students       1         0.016234157
+18             gender differences       1         0.014095247
+23              dropout intention       1         0.010920786
+29            grade point average       1         0.008674407
+30            student persistence       1         0.008985977
+32             student engagement       1         0.010587648
+34              covid-19 pandemic       1         0.010039679
+36             social integration       1         0.008688893
+38          socioeconomic factors       1         0.009980036
+39             student motivation       1         0.007646119
+40           student satisfaction       1         0.008001231
+2      student dropout prediction       2         0.109792374
+3                higher education       2         0.070534351
+5               student attrition       2         0.043958812
+10               at-risk students       2         0.035361140
+11                  decision tree       2         0.038054733
+12                  random forest       2         0.029655859
+13        educational data mining       2         0.023214816
+16           dropout risk factors       2         0.019357623
+17                neural networks       2         0.018936571
+19               machine learning       2         0.019242051
+20                       boosting       2         0.015865250
+21            logistic regression       2         0.020942995
+22                class imbalance       2         0.018649593
+26              feature selection       2         0.016935216
+28 student performance prediction       2         0.012266931
+33         support vector machine       2         0.012772574
+35                    naive bayes       2         0.012924313
+37                 explainable ai       2         0.011467910
+14             learning analytics       3         0.018890397
+24      school dropout prevention       3         0.015186011
+25          early warning systems       3         0.015344086
+27                online learning       3         0.013298736
+31             distance education       3         0.011425300
+                       name freq centrality  density rcentrality rdensity
+1      academic performance  317  2.3180930 34.06246           8        6
+2       first-year students  214  1.5982332 34.14647           6        7
+3          at-risk students  671  3.6663393 26.47662           9        2
+4   educational data mining  198  1.4605713 32.30773           5        4
+5         dropout intention  136  1.7094670 35.19617           7        8
+6 school dropout prevention   78  0.5710931 24.61154           3        1
+7       student persistence  103  0.8587150 32.37015           4        5
+8        distance education   91  0.5149618 29.87868           2        3
+9  sociodemographic factors   33  0.3160714 35.61508           1        9
+  groups     color
+1      1 #E41A1C80
+2      2 #377EB880
+3      3 #4DAF4A80
+4      4 #984EA380
+5      5 #FF7F0080
+6      6 #A6562880
+7      7 #F781BF80
+8      8 #99999980
+9      9 #66C2A580
+              Cluster_Label  n
+1      academic performance 34
+2          at-risk students 48
+3        distance education 16
+4         dropout intention 19
+5   educational data mining 22
+6       first-year students 25
+7 school dropout prevention  9
+8  sociodemographic factors  8
+9       student persistence 19
+                                                                                                                                                                                       top
+1                            academic performance, gender differences, online learning, covid-19 pandemic, student satisfaction, causes of dropout, prediction model, socioeconomic status
+2                                                   at-risk students, decision tree, random forest, dropout risk factors, neural networks, machine learning, boosting, logistic regression
+3      distance education, predictors of dropout, school failure, personalized interventions, public universities, college enrollment, educational decision-making, educational inequality
+4                           dropout intention, grade point average, student motivation, stem students, academic motivation, self-efficacy, academic success prediction, sense of belonging
+5                    educational data mining, learning analytics, student engagement, explainable ai, predictive modeling, student success, predictive analytics, student support services
+6                            first-year students, social integration, academic integration, college retention, financial aid, academic support, predictors of retention, academic advising
+7             school dropout prevention, socioeconomic factors, online higher education, student performance, andalusian universities, cyber university, risk prediction, teaching quality
+8      sociodemographic factors, graduation, gender differences in dropout, nursing students, admission requirements, community college students, dropout rates, health sciences education
+9 student persistence, higher education institutions, institutional factors, university student retention, demographic factors, association rule mining, business students, course failure
+---- period 1 
+                      name freq centrality  density rcentrality rdensity
+1      first-year students   79  1.5542593 66.48511           4        3
+2     academic performance   92  2.8850285 71.81301          11        6
+3            decision tree   76  2.2207937 69.85527           9        5
+4  educational data mining   41  2.0651644 74.00794           8        8
+5       learning analytics   62  1.7015392 59.81391           6        1
+6      grade point average   70  2.2344444 66.61376          10        4
+7     dropout risk factors   51  1.6722222 80.55556           5        9
+8  predictors of retention   49  1.7861111 66.38889           7        2
+9        causes of dropout   34  1.5527778 73.09028           3        7
+10      academic libraries   37  0.7083333 99.60938           2       11
+11     demographic factors    6  0.0000000 83.33333           1       10
+                                                                                                                                             top
+1                                       first-year students, social integration, academic integration, boosting, community college students, gpa
+2                      academic performance, at-risk students, dropout intention, online learning, student motivation, school dropout prevention
+3                                   decision tree, distance education, feature selection, class imbalance, machine learning, predictive modeling
+4            educational data mining, academic support, higher education retention, academic advising, academic background, accounting education
+5          learning analytics, student persistence, early warning systems, graduate student retention, student engagement, business intelligence
+6                                gender differences, grade point average, predictors of dropout, institutional factors, attrition, dropout rates
+7                                         dropout risk factors, conscientiousness, financial aid, nursing students, random forest, self-efficacy
+8  predictors of retention, student performance prediction, college retention, socioeconomic status, community colleges, higher education policy
+9          causes of dropout, logistic regression, student characteristics, bayesian networks, computer science education, engineering education
+10       academic libraries, higher education funding, prediction model, carnegie classification, comprehensive universities, first-year seminar
+11                                                                              demographic factors, predictors of attrition, urban universities
+---- period 2 
+                  name freq centrality   density rcentrality rdensity
+1 academic performance   98  3.2139469  60.03536           8        2
+2        decision tree  274  3.6838345  57.81187           9        1
+3  first-year students   98  2.8822705  70.27585           7        6
+4 dropout risk factors   54  1.0430285  69.40586           2        5
+5   social integration   50  2.1515873  68.32400           5        4
+6 student satisfaction   39  1.4329365  76.38889           4        8
+7       school failure   36  2.6722222  66.66667           6        3
+8     prediction model   21  0.3958333  70.83333           1        7
+9  student persistence   17  1.2916667 130.95238           3        9
+                                                                                                                                             top
+1 academic performance, school dropout prevention, early warning systems, grade point average, higher education retention, socioeconomic factors
+2                                     decision tree, at-risk students, neural networks, random forest, machine learning, educational data mining
+3                            first-year students, dropout intention, covid-19 pandemic, engineering students, student engagement, social support
+4                             dropout risk factors, gpa, university student retention, institutional factors, k-means clustering, student grades
+5                              social integration, gender differences, academic integration, academic advising, college retention, financial aid
+6                               student satisfaction, student motivation, academic self-efficacy, mediation, academic attrition, academic skills
+7                               school failure, student perceptions, academic persistence, distance education, family support, general chemistry
+8      prediction model, private universities, attrition, computer science students, correlation-based feature selection, educational attainment
+9                                        student persistence, sat scores, college persistence, commuter students, data sparsity, model parsimony
+---- period 3 
+                     name freq centrality  density rcentrality rdensity
+1    academic performance  154  3.5950873 61.40661           8        3
+2        at-risk students  149  3.9661363 54.09703           9        2
+3           random forest  139  3.1355891 47.42293           7        1
+4     first-year students   61  2.0707009 64.86492           6        6
+5 educational data mining   64  1.7074874 62.13321           5        4
+6      student engagement   34  1.1728968 64.01515           3        5
+7       covid-19 pandemic   41  1.3192240 79.34854           4        9
+8   socioeconomic factors   32  0.4449405 77.25694           1        8
+9      student motivation   19  0.6666667 75.34722           2        7
+                                                                                                                                               top
+1                               academic performance, gender differences, neural networks, machine learning, distance education, causes of dropout
+2                                         at-risk students, boosting, dropout risk factors, explainable ai, early warning systems, online learning
+3                            random forest, decision tree, logistic regression, class imbalance, feature selection, student performance prediction
+4                        first-year students, learning analytics, school dropout prevention, online higher education, moodle, school re-enrollment
+5                        educational data mining, dropout intention, grade point average, personalized interventions, self-efficacy, stem students
+6                                    student engagement, social integration, academic integration, financial aid, academic support, family support
+7                       covid-19 pandemic, student mental health, student support services, field of study, socioeconomic status, academic burnout
+8 socioeconomic factors, classifier comparison, higher education institutions, academic warning, automated machine learning, classification models
+9        andalusian universities, business administration students, student motivation, business students, course failure, intervention mechanisms
+   id                    name     group slice freq
+1   0      academic libraries 2015-2019     1   37
+2   1    academic performance 2015-2019     1   92
+3   2       causes of dropout 2015-2019     1   34
+4   3           decision tree 2015-2019     1   76
+5   4    dropout risk factors 2015-2019     1   51
+6   5 educational data mining 2015-2019     1   41
+7   6     first-year students 2015-2019     1   79
+8   7     grade point average 2015-2019     1   70
+9   8      learning analytics 2015-2019     1   62
+10  9 predictors of retention 2015-2019     1   49
+11 10    academic performance 2020-2022     2   98
+12 11           decision tree 2020-2022     2  274
+13 12    dropout risk factors 2020-2022     2   54
+14 13     first-year students 2020-2022     2   98
+15 14        prediction model 2020-2022     2   21
+16 15          school failure 2020-2022     2   36
+17 16      social integration 2020-2022     2   50
+18 17     student persistence 2020-2022     2   17
+19 18    student satisfaction 2020-2022     2   39
+20 19    academic performance 2023-2024     3  154
+21 20        at-risk students 2023-2024     3  149
+22 21 educational data mining 2023-2024     3   64
+23 22     first-year students 2023-2024     3   61
+24 23   socioeconomic factors 2023-2024     3   32
+25 24       covid-19 pandemic 2023-2024     3   41
+26 25           random forest 2023-2024     3  139
+27 26      student motivation 2023-2024     3   19
+28 27      student engagement 2023-2024     3   34
+   from to  Inclusion Inc_Weighted  Stability
+1     0 14 0.11111111   0.04039536 0.04166667
+2     1 10 0.11764706   0.19933783 0.05714286
+3     1 11 0.15000000   0.16033916 0.04761905
+4     1 13 0.15000000   0.16896753 0.07317073
+5     1 15 0.07692308   0.04301231 0.03125000
+6     1 18 0.07142857   0.04638636 0.03030303
+7     2 11 0.33333333   0.38941648 0.07407407
+8     2 12 0.16666667   0.15943282 0.07142857
+9     3 11 0.44444444   0.54704657 0.14285714
+10    3 15 0.07692308   0.04345565 0.03333333
+11    4 11 0.05000000   0.03361642 0.01538462
+12    4 12 0.05555556   0.06792260 0.02702703
+13    4 15 0.07692308   0.03419902 0.03125000
+14    4 16 0.05882353   0.02999641 0.02777778
+15    5 10 0.16666667   0.20688981 0.07407407
+16    5 11 0.08333333   0.08846574 0.01754386
+17    5 16 0.08333333   0.09619209 0.03571429
+18    5 18 0.08333333   0.06906484 0.04000000
+19    6 11 0.11111111   0.09741543 0.03225806
+20    6 12 0.05555556   0.06345620 0.02857143
+21    6 13 0.11111111   0.14917937 0.05000000
+22    6 14 0.11111111   0.03611736 0.03846154
+23    6 16 0.23529412   0.28898195 0.12903226
+24    7 10 0.17647059   0.15703626 0.08571429
+25    7 11 0.04761905   0.01776328 0.01515152
+26    7 12 0.05555556   0.04997846 0.02631579
+27    7 13 0.14285714   0.15874949 0.07142857
+28    7 14 0.22222222   0.08880503 0.07142857
+29    7 16 0.05882353   0.06256422 0.02702703
+30    8 10 0.06250000   0.07138316 0.03125000
+31    8 11 0.06250000   0.19726004 0.01639344
+32    8 12 0.18750000   0.13736296 0.09677419
+33    8 13 0.06250000   0.06815117 0.02564103
+34    8 17 0.14285714   0.06754993 0.04545455
+35    9 10 0.06250000   0.03710126 0.03125000
+36    9 11 0.06250000   0.04109767 0.01639344
+37    9 15 0.07692308   0.03649569 0.03571429
+38    9 16 0.06250000   0.09593398 0.03125000
+39    9 18 0.14285714   0.14832155 0.07142857
+40   10 19 0.11764706   0.18636549 0.04444444
+41   10 20 0.17647059   0.13833071 0.07894737
+42   10 21 0.06666667   0.07014571 0.03225806
+43   10 22 0.11111111   0.08433157 0.04000000
+44   10 23 0.08333333   0.08549023 0.03571429
+45   11 19 0.06666667   0.09868350 0.02702703
+46   11 20 0.37500000   0.18971199 0.14754098
+47   11 24 0.07142857   0.01499667 0.01694915
+48   11 21 0.06666667   0.02841308 0.01666667
+49   11 22 0.11111111   0.03778594 0.01851852
+50   11 25 0.40909091   0.39485873 0.15254237
+51   12 20 0.22222222   0.21721357 0.10526316
+52   12 22 0.22222222   0.09542617 0.08000000
+53   12 25 0.11111111   0.19190899 0.05263158
+54   12 23 0.08333333   0.07150359 0.03448276
+55   12 26 0.12500000   0.04946252 0.04000000
+56   13 24 0.14285714   0.12549670 0.05555556
+57   13 21 0.13333333   0.11809123 0.05405405
+58   13 22 0.11111111   0.10198907 0.03125000
+59   13 25 0.04545455   0.03292271 0.02222222
+60   13 27 0.09090909   0.04569562 0.02941176
+61   14 19 0.22222222   0.20634753 0.05405405
+62   15 19 0.07692308   0.06170736 0.02380952
+63   15 27 0.09090909   0.09523537 0.04347826
+64   16 19 0.11764706   0.15937409 0.04444444
+65   16 21 0.06666667   0.02028095 0.03225806
+66   16 27 0.27272727   0.28529281 0.12000000
+67   17 19 0.14285714   0.09096459 0.02777778
+68   18 19 0.07142857   0.06083060 0.02325581
+69   18 27 0.09090909   0.09239671 0.04166667
+70   18 26 0.12500000   0.06097321 0.04761905
+                           term        Dim1        Dim2 clust
+              covid-19 pandemic -0.55724762 -0.46644231     1
+             student engagement -0.47745652 -0.84611941     1
+           student satisfaction -0.37777968 -0.53122926     1
+             learning analytics -0.23959684 -1.08956552     1
+              causes of dropout -0.22342135 -0.46468375     1
+                online learning -0.19651732 -1.01816778     1
+           academic performance -0.18172953  0.10510992     1
+             distance education -0.04711158 -1.10485600     1
+           engineering students -0.03051135  0.50385371     1
+           dropout risk factors  0.03832605 -0.19248653     1
+          early warning systems  0.04365453 -1.13961326     1
+          socioeconomic factors  0.07854787 -0.18387791     1
+        educational data mining  0.12878540 -0.13632275     1
+             early intervention  0.15263554 -1.06180938     1
+            predictive modeling  0.22515222 -0.53694342     1
+      school dropout prevention  0.32285146 -0.41427417     1
+ student performance prediction  0.35740992 -0.88444479     1
+               at-risk students  0.45695882 -0.55919747     1
+                       boosting  0.55435769  0.23005577     1
+  virtual learning environments  0.57041235 -1.50801122     1
+                 explainable ai  0.66658025 -0.52043585     1
+               machine learning  0.74761310  0.29043498     1
+                neural networks  0.77906725 -0.43793559     1
+              feature selection  1.21416134  0.23207298     1
+            logistic regression  1.26578591 -0.01860717     1
+                class imbalance  1.30280638  0.08505968     1
+                  decision tree  1.51344692  0.63391370     1
+                  random forest  1.55958621  0.24804293     1
+              college retention -1.14703231  1.14178377     2
+              dropout intention -1.11523980  0.89732796     2
+            student persistence -0.74819413 -0.03977049     2
+             gender differences -0.73298164  0.08147385     2
+             student motivation -0.66977437  0.77494308     2
+          predictors of dropout -0.64774341  1.46709740     2
+            grade point average -0.60189917  0.20433235     2
+     higher education retention -0.49068446  1.14572116     2
+            first-year students -0.48820819  0.42688008     2
+         support vector machine  2.56955791  1.36929280     3
+                    naive bayes  2.86876049  1.80282423     3
+            k-nearest neighbors  2.98606634  2.07033613     3
+           academic integration -2.27847690  4.05795390     4
+             social integration -1.99339629  3.32076195     4
+MCA inertia (%): 0 0 
+null device 
+          1 
+Warning message:
+Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
+ℹ Please use `linewidth` instead.
+ℹ The deprecated feature was likely used in the bibliometrix package.
+  Please report the issue at
+  <https://github.com/massimoaria/bibliometrix/issues>. 
+           a         b n
+1        USA   GERMANY 4
+2        USA    ISRAEL 4
+3      SPAIN     CHILE 3
+4        USA     CHINA 3
+5   MALAYSIA INDONESIA 3
+6      SPAIN   ECUADOR 3
+7        USA    CANADA 3
+8   MALAYSIA  VIET NAM 3
+9    GERMANY     ITALY 2
+10     SPAIN    MEXICO 2
+11     SPAIN      PERU 2
+12    BRAZIL      PERU 2
+13 AUSTRALIA     CHINA 2
+14     CHILE  COLOMBIA 2
+15      PERU  COLOMBIA 2
+null device 
+          1 
+                 vertex cluster
+1                   usa       1
+3               germany       1
+19               canada       1
+21         saudi arabia       1
+31               turkey       1
+32 united arab emirates       1
+33               israel       1
+34          switzerland       1
+2                 spain       2
+6                mexico       2
+7                 chile       2
+10                 peru       2
+13             colombia       2
+17                india       2
+18              ecuador       2
+24              hungary       2
+4                brazil       3
+15             portugal       3
+20               norway       3
+28               serbia       3
+30               taiwan       3
+5                 italy       4
+8         united kindom       4
+12                china       4
+14          netherlands       4
+22             thailand       4
+23         south africa       4
+25              nigeria       4
+27              belgium       4
+9             australia       5
+11             malaysia       5
+16            indonesia       5
+26             viet nam       5
+29               france       5
+Author network: components = 497  largest = 26  isolated authors = 83 
+Three largest author groups:
+ - 26 : BERNARDO AB, ALMEIDA LS, ESTEBAN M, GALVE-GONZÁLEZ C, LÓPEZ-ANGULO Y, MELLA-NORAMBUENA J, MÚJICA AD, SÁEZ-DELGADO F, ALBORNOZ JIM, BERRÍOS-RIQUELME J, BLANCO E, CASANOVA JR 
+ - 11 : CANNISTRÀ M, MASCI C, AGASISTI T, IEVA F, PAGANONI AM, CORNELISZ I, LEMA MD, MUSSIDA P, PELLAGATTI M, VAN KLAVEREN C, VOOREN M 
+ - 11 : CEBALLOS HG, MOLONTAY R, ALVARADO-URIBE J, DÍAZ RAR, GALLEGOS JEM, HEGDE V, HERRERA ALM, HILLIGER I, MEJÍA-ALMADA PG, NAGY M, TALAMÁS-CARVAJAL JA 
+  group freq centrality   impact
+1     1  143  0.2950997 2.808698
+2     2  143  0.3716807 2.513592
+3     3   14  0.3321715 3.501892
+                                                                    label
+1 student dropout prediction - conf 78.5% | higher education - conf 67.1%
+2            student retention - conf 55.9% | school dropout - conf 60.9%
+3     university dropout - conf 14.9% | academic performance - conf 12.5%
+# A tibble: 8 × 5
+   Year Citations diffMedian5 diffMedian2 diffMedian
+  <dbl>     <int>       <dbl>       <dbl>      <dbl>
+1  1975       166         144         144        144
+2  1980        97          75          66         66
+3  1985        92          42          47         47
+4  1970        56          47          40         40
+5  1997       152          44          38         38
+6  2018      1279         273          31         31
+7  2007       493         120          23         23
+8  2019      1261         118          13         13
+
+=== 08 export network data for figures
+cooc : nodes 40  unmatched 0  edges 455 
+  cluster
+1       1
+2       2
+3       3
+                                                                                                                                                                                                                                                 top
+1 student retention; school dropout; academic performance; university dropout; university students; first-year students; undergraduate students; gender differences; dropout intention; grade point average; student persistence; student engagement
+2                   student dropout prediction; higher education; student attrition; at-risk students; decision tree; random forest; educational data mining; dropout risk factors; neural networks; machine learning; boosting; logistic regression
+3                                                                                                                                          learning analytics; school dropout prevention; early warning systems; online learning; distance education
+cocit : nodes 30  unmatched 0  edges 180 
+  cluster
+1       1
+2       2
+3       3
+4       4
+                                                                                                                                          top
+1 Tinto 1975; Spady 1970; Tinto 1994; Bean 1985a; Bean 1980; Tinto 2006; Cabrera 1993; Pascarella 1980; Tinto 2015; Bean 1985b; Aljohani 2016
+2           Aulck 2016; Breiman 2001; Delen 2010; Kemper 2020; Romero 2010; Bonifro 2020; Dekker 2009; Yükseltürk 2014; Nagy 2018; Delen 2011
+3                                                              Heublein 2014; Robbins 2004; Vossensteyn 2015; Respondek 2017; Richardson 2012
+4                                                                                            Aina 2012; Belloc 2009; Behr 2020; Ghignoni 2016
+country : nodes 34  unmatched 0  edges 88 
+  cluster
+1       1
+2       2
+3       3
+4       4
+5       5
+                                                                                    top
+1 Usa; Germany; Canada; Saudi Arabia; Turkey; United Arab Emirates; Israel; Switzerland
+2                         Spain; Colombia; Chile; Peru; India; Ecuador; Mexico; Hungary
+3                                              Brazil; Portugal; Norway; Serbia; Taiwan
+4   Italy; United Kingdom; China; South Africa; Thailand; Belgium; Netherlands; Nigeria
+5                                      Australia; Malaysia; Indonesia; Viet Nam; France
+historiograph: nodes 20  edges 16 
+                   label year LCS GCS
+1            Kemper 2020 2020  29 267
+2         Respondek 2017 2017  17 298
+3                Yu 2021 2021  17 122
+4              Aina 2021 2021  15 321
+5              Behr 2020 2020  15 312
+6      Ortiz-Lozano 2018 2018  15 154
+7  Fernández-García 2021 2021  15 110
+8           Mubarak 2020 2020  14 240
+9             Opazo 2021 2021  13  78
+10           Albán 2019a 2019  12 116
+11          Abu-Oda 2015 2015  12 100
+12  Rodríguez-Muñiz 2019 2019  12  67
+13            Kerby 2015 2015  11 233
+14            Olaya 2020 2020  11 157
+15          Agrusti 2019 2019  11  88
+16        Kabathova 2021 2021  10 246
+17      De Oliveira 2021 2021  10 193
+18        Sivakumar 2016 2016  10  87
+19         Vizcaíno 2015 2015  10  72
+20           Albán 2019b 2019  10  46
+[1] "documents"                    "Cluster"                     
+[3] "ClusterFrequency"             "ClusterColor"                
+[5] "NormalizedLocalCitationScore" "ClusterName"                 
+# A tibble: 3 × 6
+# Groups:   Cluster [1]
+  documents         Cluster ClusterFrequency ClusterColor NormalizedLocalCitat…¹
+  <chr>               <dbl>            <int> <chr>                         <dbl>
+1 "KEMPER L, 2020,…       1              143 #E41A1C80                     10.2 
+2 "NURMALITASARI N…       1              143 #E41A1C80                      6   
+3 "SONG Z, 2023, "        1              143 #E41A1C80                      5.25
+# ℹ abbreviated name: ¹​NormalizedLocalCitationScore
+# ℹ 1 more variable: ClusterName <chr>
+
+=== 09 redraw figures
+figures written
+
+=== 10 pgfplots data for the paper
+{
+"annual": [
+[
+"2015",
+"32",
+34.8,
+3.16
+],
+[
+"2016",
+"29",
+34.1,
+3.41
+],
+[
+"2017",
+"34",
+46.7,
+5.19
+],
+[
+"2018",
+"41",
+45.2,
+5.66
+],
+[
+"2019",
+"58",
+45.0,
+6.43
+],
+[
+"2020",
+"70",
+41.9,
+6.99
+],
+[
+"2021",
+"57",
+47.8,
+9.56
+],
+[
+"2022",
+"74",
+32.2,
+8.04
+],
+[
+"2023",
+"90",
+31.6,
+10.54
+],
+[
+"2024",
+"103",
+19.7,
+9.84
+]
+],
+"bradford": {
+"Zone 1": [
+56,
+194,
+56
+],
+"Zone 2": [
+174,
+191,
+230
+],
+"Zone 3": [
+191,
+191,
+421
+]
+},
+"lotka": [
+[
+"1",
+"1509"
+],
+[
+"2",
+"134"
+],
+[
+"3",
+"17"
+],
+[
+"5",
+"2"
+],
+[
+"6",
+"3"
+]
+],
+"cc_na": "139",
+"cc": [
+[
+"USA",
+"77",
+"6",
+"0.07792"
+],
+[
+"Spain",
+"31",
+"6",
+"0.19355"
+],
+[
+"Germany",
+"28",
+"3",
+"0.10714"
+],
+[
+"Brazil",
+"22",
+"2",
+"0.09091"
+],
+[
+"Italy",
+"18",
+"5",
+"0.27778"
+],
+[
+"South Korea",
+"15",
+"0",
+"0.00000"
+],
+[
+"United Kingdom",
+"14",
+"4",
+"0.28571"
+],
+[
+"Australia",
+"12",
+"4",
+"0.33333"
+],
+[
+"Colombia",
+"12",
+"6",
+"0.50000"
+],
+[
+"India",
+"11",
+"0",
+"0.00000"
+]
+],
+"trend_n": 21,
+"trend": [
+[
+"higher education funding",
+"2015",
+"2015",
+"2019",
+"5"
+],
+[
+"attrition",
+"2017",
+"2017",
+"2020",
+"5"
+],
+[
+"predictors of retention",
+"2017",
+"2018",
+"2020",
+"8"
+],
+[
+"computer science education",
+"2018",
+"2018",
+"2021",
+"5"
+],
+[
+"student persistence",
+"2017",
+"2019",
+"2022",
+"20"
+],
+[
+"institutional factors",
+"2018",
+"2019",
+"2020",
+"7"
+],
+[
+"graduation",
+"2017",
+"2019",
+"2022",
+"6"
+],
+[
+"student retention",
+"2018",
+"2020",
+"2023",
+"234"
+],
+[
+"student attrition",
+"2018",
+"2020",
+"2023",
+"111"
+],
+[
+"first-year students",
+"2018",
+"2020",
+"2022",
+"77"
+],
+[
+"school dropout",
+"2019",
+"2021",
+"2023",
+"127"
+],
+[
+"decision tree",
+"2019",
+"2021",
+"2023",
+"64"
+],
+[
+"undergraduate students",
+"2019",
+"2021",
+"2023",
+"36"
+],
+[
+"student dropout prediction",
+"2020",
+"2022",
+"2023",
+"228"
+],
+[
+"higher education",
+"2019",
+"2022",
+"2023",
+"142"
+],
+[
+"academic performance",
+"2019",
+"2022",
+"2023",
+"93"
+],
+[
+"random forest",
+"2021",
+"2023",
+"2024",
+"44"
+],
+[
+"boosting",
+"2021",
+"2023",
+"2024",
+"30"
+],
+[
+"logistic regression",
+"2020",
+"2023",
+"2024",
+"30"
+],
+[
+"early intervention",
+"2021",
+"2024",
+"2024",
+"12"
+],
+[
+"self-efficacy",
+"2018",
+"2024",
+"2024",
+"7"
+]
+]
+}
+
+=== 11 compare with reference values
+  PASS  main_information
+  PASS  annual_production
+  PASS  screening_excluded
+  PASS  cleaning_summary
+  PASS  local_cited_documents_top10
+  PASS  local_cited_references_top15
+  PASS  cooccurrence_clusters
+  PASS  cocitation_clusters
+  PASS  country_clusters
+  PASS  thematic_map
+  PASS  thematic_evolution_nodes
+  PASS  coupling_clusters
+  PASS  rpys_top5
+13 of 13 checks match the published reference values

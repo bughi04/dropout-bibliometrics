@@ -1,0 +1,226 @@
+[
+  {
+    "objectID": "site/reproduce.html",
+    "href": "site/reproduce.html",
+    "title": "Reproduce the study",
+    "section": "",
+    "text": "git clone https://github.com/bughi04/dropout-bibliometrics.git\ncd dropout-bibliometrics\nconda env create -f environment.yml          # R 4.5.3, bibliometrix 5.6.0, OpenRefine 3.10.1, Quarto\nconda activate dropout-biblio\nRscript setup/install_r_extras.R             # PRISMA2020 (not on conda-forge)\npython -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt              # Python: requests, matplotlib, networkx, adjustText\nbash run_all.sh                              # about 3 minutes; ends with 13 checks\nThe last step compares every key result with the published reference values and prints 13 of 13 checks match the published reference values. A complete run in a freshly created environment was done on 15 Dec 2026 (Linux x86-64); its log is in reference_values/test_run_2026-12-15.log.\nSKIP_OPENREFINE=1 bash run_all.sh reruns everything except the OpenRefine step, using the cleaned tables committed in data/clean/."
+  },
+  {
+    "objectID": "site/reproduce.html#in-short",
+    "href": "site/reproduce.html#in-short",
+    "title": "Reproduce the study",
+    "section": "",
+    "text": "git clone https://github.com/bughi04/dropout-bibliometrics.git\ncd dropout-bibliometrics\nconda env create -f environment.yml          # R 4.5.3, bibliometrix 5.6.0, OpenRefine 3.10.1, Quarto\nconda activate dropout-biblio\nRscript setup/install_r_extras.R             # PRISMA2020 (not on conda-forge)\npython -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt              # Python: requests, matplotlib, networkx, adjustText\nbash run_all.sh                              # about 3 minutes; ends with 13 checks\nThe last step compares every key result with the published reference values and prints 13 of 13 checks match the published reference values. A complete run in a freshly created environment was done on 15 Dec 2026 (Linux x86-64); its log is in reference_values/test_run_2026-12-15.log.\nSKIP_OPENREFINE=1 bash run_all.sh reruns everything except the OpenRefine step, using the cleaned tables committed in data/clean/."
+  },
+  {
+    "objectID": "site/reproduce.html#repository-structure",
+    "href": "site/reproduce.html#repository-structure",
+    "title": "Reproduce the study",
+    "section": "Repository structure",
+    "text": "Repository structure\ndropout-bibliometrics/\n├── data/raw/            OpenAlex snapshot (618 works + 13,264 cited works, JSON.gz, CC0)\n├── data/clean/          OpenRefine output (cleaned keywords, authors, affiliations, sources)\n├── scripts/             00–12: every step of the pipeline (R and Python)\n├── steps/               one Markdown file per step: inputs, outputs, what it does, reference values\n├── openrefine/          thesaurus, cluster decisions, operation histories (re-usable in the GUI)\n├── output/tables/       every bibliometrix table (CSV)\n├── output/figures/      original bibliometrix plots (bib_*.png) and redrawn figures (fig_*)\n├── reference_values/    key values of the published version + test run log\n├── paper/               LaTeX paper (IEEE conference format) and PDF\n├── graphical_abstract/  graphical abstract (TikZ, PDF, PNG) and highlights\n├── tests/               offline test of the OpenAlex download script\n├── index.qmd, site/     this website (Quarto); rendered into docs/\n├── environment.yml      conda environment (R, OpenRefine, Quarto)\n├── requirements.txt     Python packages (venv)\n└── run_all.sh           runs steps 01–12 and the reference check"
+  },
+  {
+    "objectID": "site/reproduce.html#the-steps",
+    "href": "site/reproduce.html#the-steps",
+    "title": "Reproduce the study",
+    "section": "The steps",
+    "text": "The steps\n\n\n\nStep\nScript\nDescription\n\n\n\n\n00\n00_download_openalex.py\noptional: download a fresh copy from the OpenAlex API (details)\n\n\n01\n01_import.R\nJSON → bibliometrix data frame with convert2df (details)\n\n\n02\n02_screen.R\ntitle screening, duplicates, PRISMA counts (details)\n\n\n03–04\n03_export_openrefine.R, 04_openrefine_clean.py\nOpenRefine clustering and thesaurus (details)\n\n\n05\n05_apply_cleaning.R\ncleaned fields back into bibliometrix; reference strings (details)\n\n\n06\n06_descriptive.R\nOverview, Sources, Authors, Documents (details)\n\n\n07\n07_synthesis.R\nSYNTHESIS: conceptual, intellectual, social structure, coupling (details)\n\n\n08–10\n08_export_figdata.R, 09_make_figures.py, 10_make_pgfdata.py\nredrawn figures and pgfplots data (details)\n\n\n11\n11_check_reference_values.py\ncompare with the published values (details)\n\n\n12\n12_prisma_flow.R\nPRISMA 2020 flow diagram"
+  },
+  {
+    "objectID": "site/reproduce.html#tested-environments",
+    "href": "site/reproduce.html#tested-environments",
+    "title": "Reproduce the study",
+    "section": "Tested environments",
+    "text": "Tested environments\n\n\n\n\n\n\n\n\nPart\nSpecification\nHow it was tested\n\n\n\n\nR, OpenRefine, Quarto\nenvironment.yml (conda-forge, pinned versions)\nenvironment created from scratch with micromamba, full pipeline run: 13/13 checks pass\n\n\nR extras\nsetup/install_r_extras.R (PRISMA2020 1.1.5)\ninstalled into the fresh environment\n\n\nPython\nrequirements.txt (pinned), python -m venv\nfresh venv with Python 3.12; pipeline and download test run in it\n\n\nDownload script\ntests/test_download_mock.py\noffline: a local mock of the OpenAlex API serves the snapshot; the script rebuilds the same 618 works and 13,264 cited works"
+  },
+  {
+    "objectID": "site/reproduce.html#why-the-numbers-can-change",
+    "href": "site/reproduce.html#why-the-numbers-can-change",
+    "title": "Reproduce the study",
+    "section": "Why the numbers can change",
+    "text": "Why the numbers can change\nThe analysis is reproducible exactly from the snapshot in data/raw/. Re-running the query is not: OpenAlex adds and re-indexes works every day (the same query returned 588 records on 10 November and 618 on 2 December 2026). This is why the raw data is part of the repository and why the reference values are stated with their retrieval date."
+  },
+  {
+    "objectID": "site/reproduce.html#building-this-website",
+    "href": "site/reproduce.html#building-this-website",
+    "title": "Reproduce the study",
+    "section": "Building this website",
+    "text": "Building this website\nconda activate dropout-biblio\nquarto render          # writes the site to docs/ (served by GitHub Pages)\nResults computed by R chunks are stored in _freeze/, so the site can be rebuilt without rerunning the analyses."
+  },
+  {
+    "objectID": "site/results.html",
+    "href": "site/results.html",
+    "title": "Results",
+    "section": "",
+    "text": "All numbers below are read from output/tables/ when the site is built, so the website always shows the current results of the pipeline."
+  },
+  {
+    "objectID": "site/results.html#overview",
+    "href": "site/results.html#overview",
+    "title": "Results",
+    "section": "Overview",
+    "text": "Overview\n\n\n\n\nTable 1: Main information (bibliometrix biblioAnalysis).\n\n\n\n\n\n\nIndicator\nValue\n\n\n\n\nTimespan\n2015:2024\n\n\nSources (Journals, Books, etc)\n421\n\n\nDocuments\n588\n\n\nAnnual Growth Rate %\n13.87\n\n\nAverage citations per doc\n35.83\n\n\nReferences\n13207\n\n\nAuthor’s Keywords (DE)\n1966\n\n\nAuthors\n1663\n\n\nSingle-authored docs\n101\n\n\nCo-Authors per Doc\n3.15\n\n\nInternational co-authorships %\n15.48\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigure 1: Documents per year (left) and mean citations per document per year since publication (right). Two panels instead of one chart with two y-axes.\n\n\n\n\n\nOutput grew by 13.9% per year, from 32 documents in 2015 to 103 in 2024, and recent papers are cited quickly (about 10 citations per year for 2023 papers)."
+  },
+  {
+    "objectID": "site/results.html#sources",
+    "href": "site/results.html#sources",
+    "title": "Results",
+    "section": "Sources",
+    "text": "Sources\n\n\n\n\nTable 2: Most relevant sources and their local impact (h-index from citations in OpenAlex).\n\n\n\n\n\n\n\n\n\n\n\n\n\nSource\nDocuments\nh-index\nCitations\nSince\n\n\n\n\nFrontiers in Education\n14\n11\n635\n2019\n\n\nJournal of College Student Retention Research Theory & Practice\n13\n10\n770\n2015\n\n\nSustainability\n8\n8\n582\n2018\n\n\nIEEE Access\n7\n7\n512\n2021\n\n\nApplied Sciences\n6\n6\n633\n2021\n\n\nInternational Journal of Advanced Computer Science and Applications\n6\n6\n216\n2019\n\n\nPLoS ONE\n6\n6\n431\n2019\n\n\nStudies in Higher Education\n6\n6\n204\n2019\n\n\nEducation and Information Technologies\n5\n5\n271\n2021\n\n\nIEEE Transactions on Learning Technologies\n5\n5\n285\n2019\n\n\n\n\n\n\n\n\n(Twelve documents have no source in OpenAlex and are left out of the table.) Two journals lead: Frontiers in Education and the Journal of College Student Retention, the specialist journal of the retention community. Most other core sources (IEEE Access, Applied Sciences) come from computer science and entered after 2019. Bradford’s law: a core of 56 sources holds one third of the documents, and 191 sources published only one paper each, so a search limited to a few journals would miss most of the field."
+  },
+  {
+    "objectID": "site/results.html#authors-institutions-and-countries",
+    "href": "site/results.html#authors-institutions-and-countries",
+    "title": "Results",
+    "section": "Authors, institutions and countries",
+    "text": "Authors, institutions and countries\n\n\n\n\nTable 3: Authors with the highest local h-index.\n\n\n\n\n\n\nAuthor\nh-index\nCitations\nDocuments\n\n\n\n\nBERNARDO AB\n6\n342\n6\n\n\nHUIJSER H\n4\n137\n6\n\n\nWEST D\n4\n137\n6\n\n\nHEATH D\n4\n136\n5\n\n\nMASCI C\n3\n200\n3\n\n\nALBÁN M\n3\n178\n3\n\n\nMAURICIO D\n3\n178\n3\n\n\nCANNISTRÀ M\n3\n128\n3\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigure 2: Corresponding author’s country: single-country (SCP) and multi-country (MCP) publications. 139 documents have no country in OpenAlex.\n\n\n\n\n\nAuthorship is very spread out: 1,509 authors (90.6%) have one document in the corpus (Lotka exponent 3.77). The most productive institutions are Spanish and Latin American (University of Granada, Tecnológico de Monterrey, University of Oviedo). Most papers are national; the USA, the largest producer, has only 6 multi-country papers."
+  },
+  {
+    "objectID": "site/results.html#documents",
+    "href": "site/results.html#documents",
+    "title": "Results",
+    "section": "Documents",
+    "text": "Documents\n\n\n\n\nTable 4: Most locally cited documents (LCS = citations from the 588 corpus documents; GCS = all citations in OpenAlex).\n\n\n\n\n\n\nPaper\nLCS\nGCS\nDOI\n\n\n\n\nKEMPER L, 2020\n29\n267\n10.1080/21568235.2020.1718520\n\n\nRESPONDEK L, 2017\n17\n298\n10.3389/fpsyg.2017.00243\n\n\nYU CH, 2021\n17\n122\n10.6339/jds.2010.08(2).574\n\n\nORTIZ-LOZANO JM, 2018\n15\n154\n10.1080/14703297.2018.1502090\n\n\nBEHR A, 2020\n15\n312\n10.1002/rev3.3202\n\n\nFERNÁNDEZ-GARCÍA AJ, 2021\n15\n110\n10.1109/access.2021.3115851\n\n\nAINA C, 2021\n15\n321\n10.1016/j.seps.2021.101102\n\n\nMUBARAK AA, 2020\n14\n240\n10.1080/10494820.2020.1727529\n\n\nOPAZO D, 2021\n13\n78\n10.3390/math9202599\n\n\nABU-ODA GS, 2015\n12\n100\n10.5121/ijdkp.2015.5102\n\n\n\n\n\n\n\n\nYu et al. is dated 2021 in OpenAlex, but was published in 2010 (its DOI shows the true year).\n\n\n\n\nTable 5: Most locally cited references.\n\n\n\n\n\n\n\n\n\n\nReference\nCiting documents\n\n\n\n\nTINTO V, 1975, REV EDUC RES, V45, P89\n141\n\n\nSPADY WG, 1970, INTER, V1, P64\n42\n\n\nTINTO V, 1994, UNIV CHICA PRESS EBOOK\n37\n\n\nBEAN JP, 1985, REV EDUC RES, V55, P485\n34\n\n\nBEAN JP, 1980, RES HIGHE EDUC, V12, P155\n33\n\n\nTINTO V, 2006, J COLLE STUDE RETEN RES THEOR & PRACT, V8, P1\n33\n\n\nAULCK LS, 2016, ARXIV\n32\n\n\nBREIMAN L, 2001, MACHI LEARN, V45, P5\n30\n\n\nDELEN D, 2010, DECIS SUPPO SYST, V49, P498\n30\n\n\nKEMPER L, 2020, EUR J HIGHE EDUC, V10, P28\n29\n\n\nROMERO C, 2010, IEEE TRANS SYST MAN CYBER PART C (APPL REVIE, V40, P601\n28\n\n\nCABRERA AF, 1993, THE J HIGHE EDUC, V64, P123\n27\n\n\n\n\n\n\n\n\nTinto’s 1975 theory of student departure is cited by 141 of the 588 documents (24%). Reference publication year spectroscopy shows peaks at 1975 (Tinto), 2001 (Breiman’s random forests) and 2009–2010 (Dekker, Delen, Romero): the two roots of the field, theory and machine learning."
+  },
+  {
+    "objectID": "site/results.html#conceptual-structure",
+    "href": "site/results.html#conceptual-structure",
+    "title": "Results",
+    "section": "Conceptual structure",
+    "text": "Conceptual structure\n\nCo-occurrence network\n\n\n\nKeyword co-occurrence network (40 keywords; Louvain clusters from bibliometrix).\n\n\nThree clusters: retention and student factors (academic performance, first-year students, GPA, persistence), prediction methods (decision tree, random forest, neural networks, boosting, class imbalance, explainable AI) and analytics and early warning (learning analytics, early warning systems, online learning).\n\n\nThematic map\n\n\n\nThematic map (query terms removed). Horizontal axis: centrality (relevance); vertical axis: density (development).\n\n\n\n\n\n\nTable 6: Themes of the thematic map (ranks: 1 = lowest, 9 = highest).\n\n\n\n\n\n\n\n\n\n\n\n\n\nTheme\nOccurrences\nCentrality rank\nDensity rank\nQuadrant\n\n\n\n\nat-risk students\n671\n9\n2\nbasic\n\n\nacademic performance\n317\n8\n6\nmotor\n\n\nfirst-year students\n214\n6\n7\nmotor\n\n\neducational data mining\n198\n5\n4\nnear the centre\n\n\ndropout intention\n136\n7\n8\nmotor\n\n\nstudent persistence\n103\n4\n5\nnear the centre\n\n\ndistance education\n91\n2\n3\nemerging or declining\n\n\nschool dropout prevention\n78\n3\n1\nemerging or declining\n\n\nsociodemographic factors\n33\n1\n9\nniche\n\n\n\n\n\n\n\n\nThe first-year students theme is a motor theme, and its keywords are exactly the data a university has at enrollment: high-school GPA, SAT scores, financial aid, first-generation status. The machine-learning methods all sit in the basic theme at-risk students. Enrollment-time prediction is therefore part of a well-developed theme, but one linked more to theory than to current methods.\n\n\nThematic evolution\n\n\n\nThematic evolution, 2015–2019 → 2020–2022 → 2023–2024 (flows: inclusion index).\n\n\nDecision tree dominates 2020–2022 (274 occurrences) and splits in 2023–2024 into random forest (139) and at-risk students (149: boosting, explainable AI, early warning). The strongest link is decision tree → random forest (inclusion 0.41). Academic performance and first-year students appear in all three periods.\n\n\nFactorial analysis\n\n\n\nMultiple correspondence analysis of keywords (four k-means clusters; Dim 1 46.2%, Dim 2 21.2%).\n\n\nDimension 1 separates methods from student factors; dimension 2 separates online and analytics studies from integration theory. The MCA confirms the network results."
+  },
+  {
+    "objectID": "site/results.html#intellectual-structure",
+    "href": "site/results.html#intellectual-structure",
+    "title": "Results",
+    "section": "Intellectual structure",
+    "text": "Intellectual structure\n\nCo-citation network\n\n\n\nCo-citation network of the 30 most cited references (four Louvain clusters).\n\n\nFour schools of thought: retention theory (Tinto, Spady, Bean, Cabrera), educational data mining and machine learning (Delen, Aulck, Breiman, Romero, Kemper), the psychology of study success (Heublein, Robbins, Respondek) and the economics of dropout (Aina, Belloc, Behr). Tinto 1975 is co-cited with all four.\n\n\nHistoriograph\n\n\n\nHistoriograph of the 20 most locally cited documents.\n\n\nOnly 16 citation links connect the 20 most cited documents: the field is young and its studies run in parallel more than they build on each other."
+  },
+  {
+    "objectID": "site/results.html#social-structure",
+    "href": "site/results.html#social-structure",
+    "title": "Results",
+    "section": "Social structure",
+    "text": "Social structure\n\n\n\nCountry collaboration network (five Louvain clusters).\n\n\n\n\n\n\nTable 7: Strongest country collaborations (co-authored documents).\n\n\n\n\n\n\nCountry\nCountry\nDocuments\n\n\n\n\nUSA\nGermany\n4\n\n\nUSA\nIsrael\n4\n\n\nSpain\nChile\n3\n\n\nUSA\nChina\n3\n\n\nMalaysia\nIndonesia\n3\n\n\nSpain\nEcuador\n3\n\n\nUSA\nCanada\n3\n\n\nMalaysia\nViet Nam\n3\n\n\n\n\n\n\n\n\nCollaboration is weak and organised by language: USA-centred, Ibero-American, Brazil–Portugal, Europe–Asia and Australia–Southeast Asia groups. The author network has 497 separate components; the largest (26 authors) forms around A. B. Bernardo at the University of Oviedo."
+  },
+  {
+    "objectID": "site/results.html#clustering-by-coupling",
+    "href": "site/results.html#clustering-by-coupling",
+    "title": "Results",
+    "section": "Clustering by coupling",
+    "text": "Clustering by coupling\n\n\n\n\nTable 8: Bibliographic coupling clusters (documents that cite the same references).\n\n\n\n\n\n\n\n\n\n\n\n\nCluster (main keyword)\nDocuments\nLocal impact\nMost central documents\n\n\n\n\nuniversity dropout\n14\n3.50\nOrtiz-Lozano Jm, 2018; Singh Hp, 2022; Behr A, 2020; Sandoval I, 2020\n\n\nstudent dropout prediction\n143\n2.81\nKemper L, 2020; Nurmalitasari N, 2023; Song Z, 2023; Mubarak Aa, 2020\n\n\nstudent retention\n143\n2.51\nRespondek L, 2017; Behr A, 2020; Yu Ch, 2021; Aina C, 2021\n\n\n\n\n\n\n\n\nTwo large clusters match the two sides of the field (prediction and retention). The third is small but has the highest impact: it gathers studies of when and with which data dropout can be predicted (Ortiz-Lozano 2018, Behr 2020, Sandoval 2020), the research front this project belongs to."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "What does research on university dropout prediction look like?",
+    "section": "",
+    "text": "The project behind this study asks: can the data a university has on the day a student enrolls predict who will drop out? Before building a model, this study maps the literature: which themes, methods, theories and research groups exist, and where enrollment-time prediction fits."
+  },
+  {
+    "objectID": "index.html#highlights",
+    "href": "index.html#highlights",
+    "title": "What does research on university dropout prediction look like?",
+    "section": "Highlights",
+    "text": "Highlights\n\nA cleaned OpenAlex corpus of 588 papers maps research on university dropout prediction, 2015–2024.\nMethods moved from single decision trees to random forests, boosting and explainable AI.\nTinto’s 1975 retention theory is still the hub of the field: 24% of the papers cite it.\nOnly 2 of 588 titles mention pre-enrollment data: prediction at enrollment is under-explored.\nA small “timing and data” research front (14 papers) has the highest local impact (3.50).\n\n\n\n\n588\n\n\ndocuments (2015–2024)\n\n\n\n\n421\n\n\nsources\n\n\n\n\n1,663\n\n\nauthors\n\n\n\n\n13.87%\n\n\nannual growth of publications\n\n\n\n\n13,207\n\n\ndistinct cited references"
+  },
+  {
+    "objectID": "index.html#main-findings",
+    "href": "index.html#main-findings",
+    "title": "What does research on university dropout prediction look like?",
+    "section": "Main findings",
+    "text": "Main findings\n\nThe field has two roots. Retention theory (Tinto, Spady, Bean, 1970–1985) and machine learning (Delen, Dekker, Aulck, Romero, 2009–2016) form the two largest schools in the co-citation network. Tinto’s 1975 synthesis is the hub that links all four schools. Co-citation →\n\n\nMethods are moving to ensembles and explainable models. The decision tree theme dominated 2020–2022 (274 keyword occurrences); in 2023–2024 it split into random forest (139) and at-risk students (149, with boosting, explainable AI and early warning). Thematic evolution →\n\n\nEnrollment data is a well-developed theme, but rarely combined with current ML. The motor theme first-year students holds exactly the enrollment variables (high-school GPA, SAT scores, financial aid, first-generation status). It is linked to the theory side more than to the machine-learning theme, and only 2 of 588 titles mention pre-enrollment data. Thematic map →\n\n\nCollaboration is weak. 90.6% of authors have one paper in the corpus, only 15.5% of papers are international, and collaboration follows language (Spain with Latin America, Brazil with Portugal). Social structure →"
+  },
+  {
+    "objectID": "index.html#research-questions",
+    "href": "index.html#research-questions",
+    "title": "What does research on university dropout prediction look like?",
+    "section": "Research questions",
+    "text": "Research questions\n\n\n\n\nQuestion\nAnswered by\n\n\n\n\nRQ1\nWhich sources, authors, institutions and countries form the core of the field?\nSources, authors, Bradford, Lotka\n\n\nRQ2\nWhich themes exist, how developed are they, and how did they change?\nCo-occurrence, thematic map, thematic evolution, factorial analysis\n\n\nRQ3\nWhich earlier works does the field build on?\nCo-citation, historiograph, RPYS\n\n\nRQ4\nWho collaborates with whom?\nCountry and author collaboration networks\n\n\nRQ5\nWhich documents are the most relevant to read next?\nReading list, chosen by several analyses"
+  },
+  {
+    "objectID": "index.html#everything-here-is-reproducible",
+    "href": "index.html#everything-here-is-reproducible",
+    "title": "What does research on university dropout prediction look like?",
+    "section": "Everything here is reproducible",
+    "text": "Everything here is reproducible\nAll data (OpenAlex is CC0), every script, the OpenRefine operation histories and the tested environments are in the GitHub repository. One command reruns the study and checks the result against the published reference values; see Reproduce. The full paper is available as PDF."
+  },
+  {
+    "objectID": "site/methodology.html",
+    "href": "site/methodology.html",
+    "title": "Methodology",
+    "section": "",
+    "text": "flowchart LR\n  A[\"OpenAlex&lt;br/&gt;618 records&lt;br/&gt;(00–01)\"] --&gt; B[\"Screening&lt;br/&gt;588 records&lt;br/&gt;(02)\"]\n  B --&gt; C[\"OpenRefine&lt;br/&gt;cleaning&lt;br/&gt;(03–05)\"]\n  C --&gt; D[\"bibliometrix&lt;br/&gt;analyses&lt;br/&gt;(06–07)\"]\n  D --&gt; E[\"Figures&lt;br/&gt;PRISMA, paper&lt;br/&gt;(08–12)\"]\n  E --&gt; F[\"Reference&lt;br/&gt;check&lt;br/&gt;(11)\"]\n\n\n Workflow of the study; the numbers are the scripts in scripts/."
+  },
+  {
+    "objectID": "site/methodology.html#workflow",
+    "href": "site/methodology.html#workflow",
+    "title": "Methodology",
+    "section": "",
+    "text": "flowchart LR\n  A[\"OpenAlex&lt;br/&gt;618 records&lt;br/&gt;(00–01)\"] --&gt; B[\"Screening&lt;br/&gt;588 records&lt;br/&gt;(02)\"]\n  B --&gt; C[\"OpenRefine&lt;br/&gt;cleaning&lt;br/&gt;(03–05)\"]\n  C --&gt; D[\"bibliometrix&lt;br/&gt;analyses&lt;br/&gt;(06–07)\"]\n  D --&gt; E[\"Figures&lt;br/&gt;PRISMA, paper&lt;br/&gt;(08–12)\"]\n  E --&gt; F[\"Reference&lt;br/&gt;check&lt;br/&gt;(11)\"]\n\n\n Workflow of the study; the numbers are the scripts in scripts/."
+  },
+  {
+    "objectID": "site/methodology.html#keywords",
+    "href": "site/methodology.html#keywords",
+    "title": "Methodology",
+    "section": "Keywords",
+    "text": "Keywords\nThe search terms come from a keyword matrix in which every concept was checked against four controlled vocabularies: the ERIC Thesaurus, the UNESCO Thesaurus, the ACM Computing Classification System (2012) and the IEEE Taxonomy.\n\n\n\n\n\n\n\nConcept\nTerms used in the query\n\n\n\n\n(A) Outcome\ndropout, drop-out, attrition, at-risk student, student retention\n\n\n(B) Method\nmachine learning, deep learning, data mining, learning analytics, early warning, prediction, predictive, classification\n\n\n(C) Population\nuniversity, higher education, college, undergraduate, tertiary education\n\n\n(D) Timing\nearly prediction, first-year students, admission data: no vocabulary term, so not a search block; studied in the maps instead"
+  },
+  {
+    "objectID": "site/methodology.html#database-and-query",
+    "href": "site/methodology.html#database-and-query",
+    "title": "Methodology",
+    "section": "Database and query",
+    "text": "Database and query\nOpenAlex was the only database. It is open (CC0), so the full raw data can be shared in the repository; its API makes the search exactly repeatable; its coverage is larger than Scopus; and bibliometrix imports it directly.\nhttps://api.openalex.org/works?filter=\npublication_year:2015-2024,\nlanguage:en,\ntype:article|review|book-chapter,\ntitle.search:(dropout OR \"drop-out\" OR attrition\n  OR \"at-risk student\" OR \"student retention\")\n  NOT (patient OR patients OR therapy OR treatment\n  OR employee OR employees OR trial OR clinic),\ntitle_and_abstract.search:(\"machine learning\"\n  OR \"deep learning\" OR \"data mining\" OR \"early warning\"\n  OR \"learning analytics\" OR prediction OR predictive\n  OR classification)\n  AND (university OR \"higher education\" OR college\n  OR undergraduate OR \"tertiary education\")\n  NOT MOOC NOT MOOCs\nRecords were downloaded with all fields, one request series per year, on 2 December 2026, 09:35 UTC. Because OpenAlex references are only IDs, the 13,264 cited works were downloaded as well, so bibliometrix can build reference strings for co-citation analysis.\n\nReference values as retrieved\n\n\n\n\nTable 1: Records returned by the query on 2 Dec 2026, by publication year. A rerun of the same query gives different numbers because OpenAlex is updated daily (588 records on 10 Nov 2026).\n\n\n\n\n\n\n2015\n2016\n2017\n2018\n2019\n2020\n2021\n2022\n2023\n2024\nTotal\n\n\n\n\n36\n29\n35\n45\n62\n72\n60\n78\n96\n105\n618"
+  },
+  {
+    "objectID": "site/methodology.html#prisma-2020-flow",
+    "href": "site/methodology.html#prisma-2020-flow",
+    "title": "Methodology",
+    "section": "PRISMA 2020 flow",
+    "text": "PRISMA 2020 flow\n\n\n\n\nTable 2: PRISMA 2020 counts (written by scripts/02_screen.R).\n\n\n\n\n\n\nStage\nn\n\n\n\n\nRecords identified (OpenAlex)\n618\n\n\nDuplicates removed\n7\n\n\nRecords screened (titles)\n611\n\n\nExcluded: non-English title\n9\n\n\nExcluded: off-topic\n8\n\n\nExcluded: school level only\n6\n\n\nRecords excluded (total)\n23\n\n\nDocuments included\n588\n\n\n\n\n\n\n\n\n\n\n\nPRISMA 2020 flow diagram, drawn with the PRISMA2020 R package (scripts/12_prisma_flow.R). A bibliometric study works on metadata, so the full-text report boxes are not applicable (NA).\n\n\nExclusion rules are regular expressions on the titles (see step 02); the excluded records with their reasons are in output/tables/screening_excluded.csv."
+  },
+  {
+    "objectID": "site/methodology.html#data-cleaning-with-openrefine",
+    "href": "site/methodology.html#data-cleaning-with-openrefine",
+    "title": "Methodology",
+    "section": "Data cleaning with OpenRefine",
+    "text": "Data cleaning with OpenRefine\nThe keywords, authors, affiliations and sources were exported as one row per value and cleaned in OpenRefine 3.10 with its four clustering methods (fingerprint, n-gram fingerprint, metaphone3, Levenshtein). Every proposed cluster was checked by hand; a 97-entry thesaurus joined variants of the same method (e.g. XGBoost, AdaBoost, LightGBM → boosting).\n\n\n\n\nTable 3: Effect of the OpenRefine cleaning (openrefine/cleaning_summary.csv).\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nField\nRows\nDistinct before\nDistinct after\nCells changed\nClusters proposed\n\n\n\n\nkeywords\n4,993\n2,065\n1,966\n274\n150\n\n\nauthors\n1,851\n1,678\n1,673\n5\n22\n\n\naffiliations\n1,749\n650\n648\n10\n44\n\n\nsources\n576\n421\n421\n0\n27\n\n\n\n\n\n\n\n\nOnly 21 of 243 proposed clusters were accepted. Most rejected clusters join different concepts that sound alike:\n\n\n\n\n\n\n\nMerged\nKept apart\n\n\n\n\nrandom forest comparison → random forest\ninstitutional factors / institutional support\n\n\ngradient boosting decision tree → boosting\npredictors of dropout / predictors of retention\n\n\nJulio Laria Menchaca → Julio Laria-Menchaca\nmotivation / amotivation\n\n\nAmsterdam UMC location VU Amsterdam → Amsterdam UMC\nJung Hun Lee / Jung-Hun Lee (no shared evidence)\n\n\n\nEvery decision is in openrefine/cluster_decisions.csv, and the OpenRefine operation history of each field (openrefine/history/*.json) can be re-applied in the OpenRefine interface (Undo / Redo → Apply)."
+  },
+  {
+    "objectID": "site/methodology.html#analyses-and-why-they-were-chosen",
+    "href": "site/methodology.html#analyses-and-why-they-were-chosen",
+    "title": "Methodology",
+    "section": "Analyses and why they were chosen",
+    "text": "Analyses and why they were chosen\n\n\n\n\n\n\n\n\n\nbiblioshiny menu\nAnalysis\nSettings\nWhy it matters here\n\n\n\n\nOverview, Sources, Authors\nMain information, Bradford’s law, Lotka’s law, local h-index\n\nsize, core journals, concentration (RQ1)\n\n\nDocuments\nlocal citations, RPYS, trend topics\nmin. frequency 5\nwhat the field itself relies on; its historical roots\n\n\nConceptual structure\nco-occurrence network\n40 keywords, Louvain\nhow the query concepts connect (RQ2)\n\n\n\nthematic map\n200 keywords, min. freq. 4, query terms removed\nmotor, basic, niche and emerging themes\n\n\n\nthematic evolution\ncuts 2019 / 2022\nchange over three periods\n\n\n\nfactorial analysis (MCA)\nkeywords in ≥ 10 documents\na second view of the themes\n\n\nIntellectual structure\nco-citation network, historiograph\n30 references; 20 documents\nschools of thought (RQ3)\n\n\nSocial structure\ncountry and author collaboration\n\nwho works with whom (RQ4)\n\n\nClustering by coupling\nbibliographic coupling of documents\n300 documents, local impact\ncurrent research fronts and their core papers\n\n\n\nTwo settings apply everywhere: the query terms (student retention, higher education, university dropout, …) are removed from the thematic map, evolution and MCA, because they occur in almost every paper and link every theme to every other; and Louvain clustering is used, because the default walktrap produced one giant cluster."
+  },
+  {
+    "objectID": "site/reading-list.html",
+    "href": "site/reading-list.html",
+    "title": "Reading list",
+    "section": "",
+    "text": "The purpose of this study was to decide which sources matter most. A document is on the list when at least two analyses point to it (local citations, co-citation network, coupling clusters, historiograph, thematic map), or when it studies early or enrollment-time prediction directly. Abbreviations in Found by: LCS = local citations, CC = co-citation, CP = coupling, H = historiograph, R = most cited references."
+  },
+  {
+    "objectID": "site/reading-list.html#theory-why-students-leave",
+    "href": "site/reading-list.html#theory-why-students-leave",
+    "title": "Reading list",
+    "section": "Theory: why students leave",
+    "text": "Theory: why students leave\n\n\n\nDocument\nTitle\nFound by\n\n\n\n\nTinto 1975\nDropout from higher education: a theoretical synthesis of recent research\nR, CC, RPYS\n\n\nBean 1980\nDropouts and turnover: the synthesis and test of a causal model of student attrition\nR, CC\n\n\nAina et al. 2021\nThe determinants of university dropout: a review of the socio-economic literature\nLCS, CC, CP\n\n\nBehr et al. 2020\nDropping out of university: a literature review\nLCS, CC, CP\n\n\nHeublein 2014\nStudent drop-out from German higher education institutions\nR, CC"
+  },
+  {
+    "objectID": "site/reading-list.html#methods-baselines-and-good-practice",
+    "href": "site/reading-list.html#methods-baselines-and-good-practice",
+    "title": "Reading list",
+    "section": "Methods: baselines and good practice",
+    "text": "Methods: baselines and good practice\n\n\n\nDocument\nTitle\nFound by\n\n\n\n\nDelen 2010\nA comparative analysis of machine learning techniques for student retention management\nR, CC\n\n\nAulck et al. 2016\nPredicting student dropout in higher education\nR, CC\n\n\nRomero & Ventura 2010\nEducational data mining: a review of the state of the art\nR, CC\n\n\nKemper et al. 2020\nPredicting student dropout: a machine learning approach\nLCS, CC, CP, H\n\n\nFernández-García et al. 2021\nA real-life machine learning experience for predicting university dropout at different stages using academic data\nLCS, CP\n\n\nFlores et al. 2022\nComparison of predictive models with balanced classes using the SMOTE method for the forecast of student dropout in higher education\nCP, thematic map"
+  },
+  {
+    "objectID": "site/reading-list.html#closest-studies-early-and-enrollment-time-prediction",
+    "href": "site/reading-list.html#closest-studies-early-and-enrollment-time-prediction",
+    "title": "Reading list",
+    "section": "Closest studies: early and enrollment-time prediction",
+    "text": "Closest studies: early and enrollment-time prediction\n\n\n\nDocument\nTitle\nFound by\n\n\n\n\nOrtiz-Lozano et al. 2018\nUniversity student retention: best time and data to identify undergraduate students at risk of dropout\nLCS, CP\n\n\nBehr et al. 2020b\nEarly prediction of university dropouts: a random forest approach\nCP\n\n\nCannistrà et al. 2021\nEarly-predicting dropout of university students: an application of innovative multilevel machine learning and statistical techniques\nauthor impact, collaboration\n\n\nOpazo et al. 2021\nAnalysis of first-year university student dropout through machine learning models: a comparison between universities\nLCS, H\n\n\nÁlvarez et al. 2020\nPredicting computer engineering students’ dropout in Cuban higher education with pre-enrollment and early performance data\ntitle search, affiliations\n\n\nSandoval et al. 2020\nEarly dropout prediction model: a case study of university leveling course students\nCP\n\n\nOlaya et al. 2020\nUplift modeling for preventing student dropout in higher education\nLCS, CP, H\n\n\nRespondek et al. 2017\nPerceived academic control and academic emotions predict undergraduate university student success\nLCS, CC, CP"
+  }
+]

@@ -1,0 +1,62 @@
+project:
+  type: website
+  output-dir: docs
+  execute-dir: project          # R chunks read output/tables/... from the repository root
+  render:
+    - index.qmd
+    - site/methodology.qmd
+    - site/results.qmd
+    - site/reading-list.qmd
+    - site/reproduce.qmd
+  resources:
+    - paper/report.pdf
+    - graphical_abstract/graphical_abstract.pdf
+    - .nojekyll
+
+execute:
+  freeze: auto                  # computed results are stored in _freeze/, so GitHub Pages needs no R
+  echo: false
+  warning: false
+  message: false
+
+website:
+  title: "University dropout prediction: a science map"
+  description: "Reproducible bibliometric study (OpenAlex, OpenRefine, bibliometrix) of research on predicting university dropout."
+  site-url: "https://bughi04.github.io/dropout-bibliometrics/"
+  repo-url: "https://github.com/bughi04/dropout-bibliometrics"
+  repo-actions: [source, issue]
+  page-navigation: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: Findings
+      - href: site/methodology.qmd
+        text: Methodology
+      - href: site/results.qmd
+        text: Results
+      - href: site/reading-list.qmd
+        text: Reading list
+      - href: site/reproduce.qmd
+        text: Reproduce
+    right:
+      - icon: file-earmark-pdf
+        href: paper/report.pdf
+        aria-label: Paper (PDF)
+      - icon: github
+        href: "https://github.com/bughi04/dropout-bibliometrics"
+        aria-label: GitHub repository
+  page-footer:
+    left: "Bogdan Mitroi · Methodology of Research · West University of Timișoara · 2026"
+    right: "Data: OpenAlex (CC0), retrieved 2 Dec 2026 · Built with Quarto"
+
+format:
+  html:
+    theme: [cosmo, site/custom.scss]
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-summary: "R code"
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    lightbox: true
+    smooth-scroll: true

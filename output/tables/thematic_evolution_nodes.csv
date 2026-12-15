@@ -1,0 +1,29 @@
+"id","name","group","slice","freq"
+0,"academic libraries","2015-2019","1",37
+1,"academic performance","2015-2019","1",92
+2,"causes of dropout","2015-2019","1",34
+3,"decision tree","2015-2019","1",76
+4,"dropout risk factors","2015-2019","1",51
+5,"educational data mining","2015-2019","1",41
+6,"first-year students","2015-2019","1",79
+7,"grade point average","2015-2019","1",70
+8,"learning analytics","2015-2019","1",62
+9,"predictors of retention","2015-2019","1",49
+10,"academic performance","2020-2022","2",98
+11,"decision tree","2020-2022","2",274
+12,"dropout risk factors","2020-2022","2",54
+13,"first-year students","2020-2022","2",98
+14,"prediction model","2020-2022","2",21
+15,"school failure","2020-2022","2",36
+16,"social integration","2020-2022","2",50
+17,"student persistence","2020-2022","2",17
+18,"student satisfaction","2020-2022","2",39
+19,"academic performance","2023-2024","3",154
+20,"at-risk students","2023-2024","3",149
+21,"educational data mining","2023-2024","3",64
+22,"first-year students","2023-2024","3",61
+23,"socioeconomic factors","2023-2024","3",32
+24,"covid-19 pandemic","2023-2024","3",41
+25,"random forest","2023-2024","3",139
+26,"student motivation","2023-2024","3",19
+27,"student engagement","2023-2024","3",34

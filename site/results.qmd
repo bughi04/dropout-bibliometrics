@@ -1,0 +1,226 @@
+---
+title: "Results"
+description: "Every bibliometrix analysis with its main figure and what it shows."
+---
+
+```{r}
+#| label: setup
+library(knitr); library(ggplot2)
+tab <- function(f) read.csv(file.path("output/tables", f), check.names = FALSE, encoding = "UTF-8", strip.white = TRUE)
+theme_set(theme_minimal(base_size = 12) + theme(panel.grid.minor = element_blank()))
+blue <- "#0072B2"; verm <- "#D55E00"
+```
+
+All numbers below are read from `output/tables/` when the site is built, so the website always
+shows the current results of the pipeline.
+
+## Overview
+
+```{r}
+#| label: tbl-main
+#| tbl-cap: "Main information (bibliometrix `biblioAnalysis`)."
+mi <- tab("main_information.csv")
+keep <- c("Timespan", "Sources (Journals, Books, etc)", "Documents", "Annual Growth Rate %",
+          "Average citations per doc", "References", "Author's Keywords (DE)", "Authors",
+          "Single-authored docs", "Co-Authors per Doc", "International co-authorships %")
+kable(mi[match(keep, mi$Description), ], row.names = FALSE, col.names = c("Indicator", "Value"))
+```
+
+```{r}
+#| label: fig-annual
+#| fig-cap: "Documents per year (left) and mean citations per document per year since publication (right). Two panels instead of one chart with two y-axes."
+#| fig-width: 9
+#| fig-height: 3.4
+a <- tab("avg_citations_per_year.csv")
+d <- rbind(data.frame(PY = a$PY, v = a$n, m = "Documents"),
+           data.frame(PY = a$PY, v = a$MeanTCperYear, m = "Citations per document per year"))
+d$m <- factor(d$m, levels = unique(d$m))
+ggplot(d, aes(PY, v)) +
+  geom_col(data = subset(d, m == "Documents"), fill = blue, width = 0.7) +
+  geom_line(data = subset(d, m != "Documents"), colour = verm, linewidth = 1) +
+  geom_point(data = subset(d, m != "Documents"), colour = verm, size = 2) +
+  facet_wrap(~m, scales = "free_y") + scale_x_continuous(breaks = 2015:2024) +
+  labs(x = NULL, y = NULL) + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+Output grew by 13.9% per year, from 32 documents in 2015 to 103 in 2024, and recent papers are
+cited quickly (about 10 citations per year for 2023 papers).
+
+## Sources
+
+```{r}
+#| label: tbl-sources
+#| tbl-cap: "Most relevant sources and their local impact (h-index from citations in OpenAlex)."
+s <- tab("source_local_impact.csv")
+s <- s[!is.na(s$Element) & s$Element != "NA" & s$Element != "SPRINGER EBOOKS", ]   # no source / book collection
+s <- s[order(-s$NP, -s$h_index), ][1:10, c("Element", "NP", "h_index", "TC", "PY_start")]
+s$Element <- tools::toTitleCase(tolower(s$Element))
+s$Element <- sub("^Ieee", "IEEE", sub("^Plos One", "PLoS ONE", s$Element))
+kable(s, row.names = FALSE, col.names = c("Source", "Documents", "h-index", "Citations", "Since"))
+```
+
+(Twelve documents have no source in OpenAlex and are left out of the table.) Two journals lead: *Frontiers in Education* and the *Journal of College Student Retention*, the
+specialist journal of the retention community. Most other core sources (IEEE Access, Applied
+Sciences) come from computer science and entered after 2019. **Bradford's law**: a core of 56
+sources holds one third of the documents, and 191 sources published only one paper each, so a
+search limited to a few journals would miss most of the field.
+
+## Authors, institutions and countries
+
+```{r}
+#| label: tbl-authors
+#| tbl-cap: "Authors with the highest local h-index."
+au <- tab("author_local_impact.csv")
+au <- au[order(-au$h_index, -au$TC), ][1:8, c("Element", "h_index", "TC", "NP")]
+kable(au, row.names = FALSE, col.names = c("Author", "h-index", "Citations", "Documents"))
+```
+
+```{r}
+#| label: fig-countries
+#| fig-cap: "Corresponding author's country: single-country (SCP) and multi-country (MCP) publications. 139 documents have no country in OpenAlex."
+#| fig-width: 7
+#| fig-height: 3.8
+cc <- tab("corresponding_author_countries.csv")
+cc[] <- lapply(cc, trimws)                     # bibliometrix pads these values with spaces
+cc <- cc[cc$Country != "NA" & !is.na(cc$Country), ][1:10, ]
+cc$Country <- sub("Kindom", "Kingdom", tools::toTitleCase(tolower(cc$Country)))
+cc$Country <- sub("^Usa$", "USA", cc$Country)
+long <- rbind(data.frame(c = cc$Country, n = as.numeric(cc$SCP), t = "Single-country"),
+              data.frame(c = cc$Country, n = as.numeric(cc$MCP), t = "Multi-country"))
+long$c <- factor(long$c, levels = rev(cc$Country))
+ggplot(long, aes(n, c, fill = t)) + geom_col(width = 0.7) +
+  scale_fill_manual(values = c("Single-country" = blue, "Multi-country" = "#E69F00"), name = NULL) +
+  labs(x = "documents", y = NULL) + theme(legend.position = "top")
+```
+
+Authorship is very spread out: 1,509 authors (90.6%) have one document in the corpus (Lotka
+exponent 3.77). The most productive institutions are Spanish and Latin American (University of
+Granada, Tecnológico de Monterrey, University of Oviedo). Most papers are national; the USA, the
+largest producer, has only 6 multi-country papers.
+
+## Documents
+
+```{r}
+#| label: tbl-lcs
+#| tbl-cap: "Most locally cited documents (LCS = citations from the 588 corpus documents; GCS = all citations in OpenAlex)."
+l <- tab("most_local_cited_documents.csv")[1:10, ]
+l$Paper <- sub(",\\s*$", "", l$Paper)
+l$DOI <- sprintf("[%s](https://doi.org/%s)", l$DOI, l$DOI)
+kable(l[, c("Paper", "LCS", "GCS", "DOI")], row.names = FALSE)
+```
+
+*Yu et al.* is dated 2021 in OpenAlex, but was published in 2010 (its DOI shows the true year).
+
+```{r}
+#| label: tbl-refs
+#| tbl-cap: "Most locally cited references."
+r <- tab("most_local_cited_references.csv")[1:12, ]
+r$CR <- sub(", DOI.*$", "", r$CR)
+kable(r, row.names = FALSE, col.names = c("Reference", "Citing documents"))
+```
+
+Tinto's 1975 theory of student departure is cited by 141 of the 588 documents (24%). Reference
+publication year spectroscopy shows peaks at 1975 (Tinto), 2001 (Breiman's random forests) and
+2009–2010 (Dekker, Delen, Romero): the two roots of the field, theory and machine learning.
+
+## Conceptual structure
+
+### Co-occurrence network
+
+![Keyword co-occurrence network (40 keywords; Louvain clusters from bibliometrix).](../output/figures/fig_cooccurrence.png){fig-alt="Keyword network with three clusters: retention and student factors, prediction methods, analytics and early warning."}
+
+Three clusters: **retention and student factors** (academic performance, first-year students,
+GPA, persistence), **prediction methods** (decision tree, random forest, neural networks,
+boosting, class imbalance, explainable AI) and **analytics and early warning** (learning
+analytics, early warning systems, online learning).
+
+### Thematic map
+
+![Thematic map (query terms removed). Horizontal axis: centrality (relevance); vertical axis: density (development).](../output/figures/fig_thematic_map.png){fig-alt="Thematic map with nine themes in four quadrants."}
+
+```{r}
+#| label: tbl-themes
+#| tbl-cap: "Themes of the thematic map (ranks: 1 = lowest, 9 = highest)."
+tm <- tab("thematic_map_clusters.csv")
+tm$quadrant <- ifelse(tm$rcentrality == 5 | tm$rdensity == 5, "near the centre",
+               ifelse(tm$rcentrality > 5 & tm$rdensity > 5, "motor",
+               ifelse(tm$rcentrality > 5, "basic",
+               ifelse(tm$rdensity > 5, "niche", "emerging or declining"))))
+kable(tm[order(-tm$freq), c("name", "freq", "rcentrality", "rdensity", "quadrant")], row.names = FALSE,
+      col.names = c("Theme", "Occurrences", "Centrality rank", "Density rank", "Quadrant"))
+```
+
+The **first-year students** theme is a motor theme, and its keywords are exactly the data a
+university has at enrollment: high-school GPA, SAT scores, financial aid, first-generation
+status. The machine-learning methods all sit in the basic theme **at-risk students**.
+Enrollment-time prediction is therefore part of a well-developed theme, but one linked more to
+theory than to current methods.
+
+### Thematic evolution
+
+![Thematic evolution, 2015–2019 → 2020–2022 → 2023–2024 (flows: inclusion index).](../output/figures/fig_thematic_evolution.png){fig-alt="Sankey diagram of themes across three periods."}
+
+*Decision tree* dominates 2020–2022 (274 occurrences) and splits in 2023–2024 into *random
+forest* (139) and *at-risk students* (149: boosting, explainable AI, early warning). The
+strongest link is decision tree → random forest (inclusion 0.41). *Academic performance* and
+*first-year students* appear in all three periods.
+
+### Factorial analysis
+
+![Multiple correspondence analysis of keywords (four k-means clusters; Dim 1 46.2%, Dim 2 21.2%).](../output/figures/fig_factorial.png){fig-alt="Factorial map separating methods from student factors."}
+
+Dimension 1 separates **methods** from **student factors**; dimension 2 separates online and
+analytics studies from integration theory. The MCA confirms the network results.
+
+## Intellectual structure
+
+### Co-citation network
+
+![Co-citation network of the 30 most cited references (four Louvain clusters).](../output/figures/fig_cocitation.png){fig-alt="Co-citation network with four schools: retention theory, data mining and ML, psychology, economics."}
+
+Four schools of thought: **retention theory** (Tinto, Spady, Bean, Cabrera), **educational data
+mining and machine learning** (Delen, Aulck, Breiman, Romero, Kemper), the **psychology of study
+success** (Heublein, Robbins, Respondek) and the **economics of dropout** (Aina, Belloc, Behr).
+Tinto 1975 is co-cited with all four.
+
+### Historiograph
+
+![Historiograph of the 20 most locally cited documents.](../output/figures/fig_historiograph.png){fig-alt="Direct citation network among 20 documents."}
+
+Only 16 citation links connect the 20 most cited documents: the field is young and its studies
+run in parallel more than they build on each other.
+
+## Social structure
+
+![Country collaboration network (five Louvain clusters).](../output/figures/fig_country.png){fig-alt="Country collaboration network."}
+
+```{r}
+#| label: tbl-pairs
+#| tbl-cap: "Strongest country collaborations (co-authored documents)."
+cp <- tab("country_collab_pairs.csv")[1:8, ]
+nm <- function(x) sub("^Usa$", "USA", tools::toTitleCase(tolower(trimws(x))))
+cp$a <- nm(cp$a); cp$b <- nm(cp$b)
+kable(cp, row.names = FALSE, col.names = c("Country", "Country", "Documents"))
+```
+
+Collaboration is weak and organised by language: USA-centred, Ibero-American, Brazil–Portugal,
+Europe–Asia and Australia–Southeast Asia groups. The author network has 497 separate
+components; the largest (26 authors) forms around A. B. Bernardo at the University of Oviedo.
+
+## Clustering by coupling
+
+```{r}
+#| label: tbl-coupling
+#| tbl-cap: "Bibliographic coupling clusters (documents that cite the same references)."
+cl <- tab("coupling_clusters.csv")
+cl$label <- sub(" - conf.*", "", sub(" \\|.*", "", cl$label))
+cl$top <- vapply(strsplit(cl$items, " \\| "), function(x)
+  paste(tools::toTitleCase(sub(",\\s*-?[a-z]?\\s*[0-9.]+$", "", trimws(head(x, 4)))), collapse = "; "), "")
+kable(cl[order(-cl$impact), c("label", "freq", "impact", "top")], row.names = FALSE, digits = 2,
+      col.names = c("Cluster (main keyword)", "Documents", "Local impact", "Most central documents"))
+```
+
+Two large clusters match the two sides of the field (prediction and retention). The third is
+small but has the highest impact: it gathers studies of **when and with which data** dropout
+can be predicted (Ortiz-Lozano 2018, Behr 2020, Sandoval 2020), the research front this project
+belongs to.

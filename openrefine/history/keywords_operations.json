@@ -1,0 +1,291 @@
+{
+  "entries": [
+    {
+      "operation": {
+        "op": "core/text-transform",
+        "engineConfig": {
+          "facets": [],
+          "mode": "row-based"
+        },
+        "columnName": "value",
+        "expression": "value.trim()",
+        "onError": "keep-original",
+        "repeat": false,
+        "repeatCount": 10,
+        "description": "Text transform on cells in column value using expression value.trim()"
+      },
+      "description": "Text transform on 0 cells in column value: value.trim()"
+    },
+    {
+      "operation": {
+        "op": "core/text-transform",
+        "engineConfig": {
+          "facets": [],
+          "mode": "row-based"
+        },
+        "columnName": "value",
+        "expression": "value.replace(/\\s+/,' ')",
+        "onError": "keep-original",
+        "repeat": false,
+        "repeatCount": 10,
+        "description": "Text transform on cells in column value using expression value.replace(/\\s+/,' ')"
+      },
+      "description": "Text transform on 0 cells in column value: value.replace(/\\s+/,' ')"
+    },
+    {
+      "operation": {
+        "op": "core/mass-edit",
+        "engineConfig": {
+          "facets": [],
+          "mode": "row-based"
+        },
+        "columnName": "value",
+        "expression": "value",
+        "edits": [
+          {
+            "from": [
+              "MACHINE LEARNING CLASSIFIERS",
+              "MACHINE LEARNING PREDICTION",
+              "MACHINE LEARNING CLASSIFICATION",
+              "MACHINE LEARNING MODELS",
+              "MACHINE LEARNING PREDICTION MODELS",
+              "MACHINE LEARNING CLASSIFIER COMPARISON",
+              "SUPERVISED MACHINE LEARNING CLASSIFIERS",
+              "MACHINE LEARNING TRAINING DATA",
+              "MACHINE LEARNING IN EDUCATION",
+              "MACHINE LEARNING MODEL EVALUATION",
+              "HYBRID MACHINE LEARNING"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "MACHINE LEARNING"
+          },
+          {
+            "from": [
+              "ARTIFICIAL NEURAL NETWORKS",
+              "DEEP LEARNING",
+              "CONVOLUTIONAL NEURAL NETWORKS",
+              "LSTM",
+              "RECURRENT NEURAL NETWORKS",
+              "DEEP NEURAL NETWORK",
+              "BIDIRECTIONAL LSTM",
+              "1D CONVOLUTIONAL NEURAL NETWORK",
+              "PROBABILISTIC NEURAL NETWORK",
+              "BP NEURAL NETWORK",
+              "RADIAL BASIS FUNCTION NEURAL NETWORK",
+              "FEEDFORWARD NEURAL NETWORKS",
+              "NEURAL NETWORK REGRESSION",
+              "NEURAL NETWORK MODEL",
+              "DEEP LEARNING CLASSIFIER",
+              "DEEP LEARNING CLASSIFICATION"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "NEURAL NETWORKS"
+          },
+          {
+            "from": [
+              "RANDOM FOREST COMPARISON"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "RANDOM FOREST"
+          },
+          {
+            "from": [
+              "J48 DECISION TREE",
+              "DECISION TREE CLASSIFICATION",
+              "C4.5 DECISION TREE",
+              "CHAID DECISION TREE",
+              "C5.0 DECISION TREE",
+              "ID3 DECISION TREE"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "DECISION TREE"
+          },
+          {
+            "from": [
+              "MULTILEVEL LOGISTIC REGRESSION",
+              "ORDINAL LOGISTIC REGRESSION",
+              "LASSO LOGISTIC REGRESSION",
+              "RIDGE LOGISTIC REGRESSION",
+              "BINARY LOGISTIC REGRESSION",
+              "MULTINOMIAL LOGISTIC REGRESSION",
+              "MIXED-EFFECTS LOGISTIC REGRESSION"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "LOGISTIC REGRESSION"
+          },
+          {
+            "from": [
+              "XGBOOST",
+              "GRADIENT BOOSTING",
+              "LIGHTGBM",
+              "GRADIENT BOOSTING DECISION TREE",
+              "RUSBOOST",
+              "CATBOOST",
+              "ADABOOST ENSEMBLE",
+              "ADABOOST"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "BOOSTING"
+          },
+          {
+            "from": [
+              "SUPPORT VECTOR REGRESSION",
+              "SUPPORT VECTOR CLASSIFIER",
+              "SEMI-SUPERVISED SUPPORT VECTOR MACHINE"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "SUPPORT VECTOR MACHINE"
+          },
+          {
+            "from": [
+              "NAIVE BAYES CLASSIFIER",
+              "MULTINOMIAL NAIVE BAYES"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "NAIVE BAYES"
+          },
+          {
+            "from": [
+              "MODEL INTERPRETABILITY",
+              "LIME",
+              "SHAP",
+              "INTERPRETABLE CLASSIFIERS",
+              "INTERPRETABILITY",
+              "CLASSIFIER INTERPRETABILITY",
+              "EXPLAINABLE MACHINE LEARNING",
+              "SHAP FEATURE IMPORTANCE",
+              "LOCAL INTERPRETABLE MODEL-AGNOSTIC EXPLANATIONS"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "EXPLAINABLE AI"
+          },
+          {
+            "from": [
+              "SMOTE",
+              "OVERSAMPLING",
+              "IMBALANCED CLASSIFICATION",
+              "SMOTEBOOST",
+              "BORDERLINE-SMOTE",
+              "SMOTE OVERSAMPLING",
+              "SYNTHETIC MINORITY OVERSAMPLING",
+              "SYNTHETIC MINORITY SAMPLES"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "CLASS IMBALANCE"
+          },
+          {
+            "from": [
+              "DATA MINING",
+              "DATA MINING ALGORITHMS",
+              "DATA MINING APPLICATIONS",
+              "REAL-TIME DATA MINING"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "EDUCATIONAL DATA MINING"
+          },
+          {
+            "from": [
+              "PREDICTIVE LEARNING ANALYTICS",
+              "ACADEMIC ANALYTICS",
+              "DATA ANALYTICS IN EDUCATION",
+              "EDUCATIONAL DATA ANALYTICS"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "LEARNING ANALYTICS"
+          },
+          {
+            "from": [
+              "EARLY WARNING INDICATORS",
+              "EARLY ALERT SYSTEMS",
+              "EARLY PREDICTION",
+              "EARLY IDENTIFICATION OF AT-RISK STUDENTS"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "EARLY WARNING SYSTEMS"
+          },
+          {
+            "from": [
+              "FIRST-YEAR COLLEGE STUDENTS",
+              "FIRST-TIME FRESHMEN",
+              "FIRST-YEAR UNDERGRADUATES"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "FIRST-YEAR STUDENTS"
+          },
+          {
+            "from": [
+              "AT-RISK STUDENT IDENTIFICATION"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "AT-RISK STUDENTS"
+          },
+          {
+            "from": [
+              "UNIVERSITY DROPOUT PREDICTION",
+              "DROPOUT RISK PREDICTION"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "STUDENT DROPOUT PREDICTION"
+          },
+          {
+            "from": [
+              "HIGHER EDUCATION DROPOUT",
+              "ACADEMIC DROPOUT",
+              "DROPOUT"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "UNIVERSITY DROPOUT"
+          },
+          {
+            "from": [
+              "STUDENT DROPOUT INTENTIONS",
+              "SCHOOL DROPOUT INTENTION"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "DROPOUT INTENTION"
+          },
+          {
+            "from": [
+              "DROPOUT RISK",
+              "STUDENT DROPOUT RISK",
+              "STUDENT DROPOUT FACTORS",
+              "DROPOUT INDICATORS"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "DROPOUT RISK FACTORS"
+          },
+          {
+            "from": [
+              "COVID-19 PANDEMIC IMPACT ON HIGHER EDUCATION",
+              "COVID-19 PANDEMIC IMPACT"
+            ],
+            "fromBlank": false,
+            "fromError": false,
+            "to": "COVID-19 PANDEMIC"
+          }
+        ],
+        "description": "Mass edit cells in column value"
+      },
+      "description": "Mass edit 274 cells in column value"
+    }
+  ]
+}

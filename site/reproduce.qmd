@@ -1,0 +1,87 @@
+---
+title: "Reproduce the study"
+description: "Repository structure, tested environments, and one command to rerun everything."
+---
+
+## In short
+
+```bash
+git clone https://github.com/bughi04/dropout-bibliometrics.git
+cd dropout-bibliometrics
+conda env create -f environment.yml          # R 4.5.3, bibliometrix 5.6.0, OpenRefine 3.10.1, Quarto
+conda activate dropout-biblio
+Rscript setup/install_r_extras.R             # PRISMA2020 (not on conda-forge)
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt              # Python: requests, matplotlib, networkx, adjustText
+bash run_all.sh                              # about 3 minutes; ends with 13 checks
+```
+
+The last step compares every key result with the published reference values and prints
+`13 of 13 checks match the published reference values`. A complete run in a freshly created
+environment was done on 15 Dec 2026 (Linux x86-64); its log is in
+`reference_values/test_run_2026-12-15.log`.
+
+`SKIP_OPENREFINE=1 bash run_all.sh` reruns everything except the OpenRefine step, using the
+cleaned tables committed in `data/clean/`.
+
+## Repository structure
+
+```text
+dropout-bibliometrics/
+├── data/raw/            OpenAlex snapshot (618 works + 13,264 cited works, JSON.gz, CC0)
+├── data/clean/          OpenRefine output (cleaned keywords, authors, affiliations, sources)
+├── scripts/             00–12: every step of the pipeline (R and Python)
+├── steps/               one Markdown file per step: inputs, outputs, what it does, reference values
+├── openrefine/          thesaurus, cluster decisions, operation histories (re-usable in the GUI)
+├── output/tables/       every bibliometrix table (CSV)
+├── output/figures/      original bibliometrix plots (bib_*.png) and redrawn figures (fig_*)
+├── reference_values/    key values of the published version + test run log
+├── paper/               LaTeX paper (IEEE conference format) and PDF
+├── graphical_abstract/  graphical abstract (TikZ, PDF, PNG) and highlights
+├── tests/               offline test of the OpenAlex download script
+├── index.qmd, site/     this website (Quarto); rendered into docs/
+├── environment.yml      conda environment (R, OpenRefine, Quarto)
+├── requirements.txt     Python packages (venv)
+└── run_all.sh           runs steps 01–12 and the reference check
+```
+
+## The steps
+
+| Step | Script | Description |
+|---|---|---|
+| 00 | `00_download_openalex.py` | optional: download a fresh copy from the OpenAlex API ([details](https://github.com/bughi04/dropout-bibliometrics/blob/main/steps/00_data_retrieval.md)) |
+| 01 | `01_import.R` | JSON → bibliometrix data frame with `convert2df` ([details](https://github.com/bughi04/dropout-bibliometrics/blob/main/steps/01_import.md)) |
+| 02 | `02_screen.R` | title screening, duplicates, PRISMA counts ([details](https://github.com/bughi04/dropout-bibliometrics/blob/main/steps/02_screening.md)) |
+| 03–04 | `03_export_openrefine.R`, `04_openrefine_clean.py` | OpenRefine clustering and thesaurus ([details](https://github.com/bughi04/dropout-bibliometrics/blob/main/steps/03_04_openrefine.md)) |
+| 05 | `05_apply_cleaning.R` | cleaned fields back into bibliometrix; reference strings ([details](https://github.com/bughi04/dropout-bibliometrics/blob/main/steps/05_apply_cleaning.md)) |
+| 06 | `06_descriptive.R` | Overview, Sources, Authors, Documents ([details](https://github.com/bughi04/dropout-bibliometrics/blob/main/steps/06_descriptive.md)) |
+| 07 | `07_synthesis.R` | SYNTHESIS: conceptual, intellectual, social structure, coupling ([details](https://github.com/bughi04/dropout-bibliometrics/blob/main/steps/07_synthesis.md)) |
+| 08–10 | `08_export_figdata.R`, `09_make_figures.py`, `10_make_pgfdata.py` | redrawn figures and pgfplots data ([details](https://github.com/bughi04/dropout-bibliometrics/blob/main/steps/08_10_figures.md)) |
+| 11 | `11_check_reference_values.py` | compare with the published values ([details](https://github.com/bughi04/dropout-bibliometrics/blob/main/steps/11_reference_values.md)) |
+| 12 | `12_prisma_flow.R` | PRISMA 2020 flow diagram |
+
+## Tested environments
+
+| Part | Specification | How it was tested |
+|---|---|---|
+| R, OpenRefine, Quarto | `environment.yml` (conda-forge, pinned versions) | environment created from scratch with micromamba, full pipeline run: 13/13 checks pass |
+| R extras | `setup/install_r_extras.R` (PRISMA2020 1.1.5) | installed into the fresh environment |
+| Python | `requirements.txt` (pinned), `python -m venv` | fresh venv with Python 3.12; pipeline and download test run in it |
+| Download script | `tests/test_download_mock.py` | offline: a local mock of the OpenAlex API serves the snapshot; the script rebuilds the same 618 works and 13,264 cited works |
+
+## Why the numbers can change
+
+The analysis is reproducible exactly from the snapshot in `data/raw/`. Re-running the *query*
+is not: OpenAlex adds and re-indexes works every day (the same query returned 588 records on
+10 November and 618 on 2 December 2026). This is why the raw data is part of the repository and
+why the reference values are stated with their retrieval date.
+
+## Building this website
+
+```bash
+conda activate dropout-biblio
+quarto render          # writes the site to docs/ (served by GitHub Pages)
+```
+
+Results computed by R chunks are stored in `_freeze/`, so the site can be rebuilt without
+rerunning the analyses.

@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "operation": {
+        "op": "core/text-transform",
+        "engineConfig": {
+          "facets": [],
+          "mode": "row-based"
+        },
+        "columnName": "value",
+        "expression": "value.trim()",
+        "onError": "keep-original",
+        "repeat": false,
+        "repeatCount": 10,
+        "description": "Text transform on cells in column value using expression value.trim()"
+      },
+      "description": "Text transform on 0 cells in column value: value.trim()"
+    },
+    {
+      "operation": {
+        "op": "core/text-transform",
+        "engineConfig": {
+          "facets": [],
+          "mode": "row-based"
+        },
+        "columnName": "value",
+        "expression": "value.replace(/\\s+/,' ')",
+        "onError": "keep-original",
+        "repeat": false,
+        "repeatCount": 10,
+        "description": "Text transform on cells in column value using expression value.replace(/\\s+/,' ')"
+      },
+      "description": "Text transform on 0 cells in column value: value.replace(/\\s+/,' ')"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+---
+title: "Reading list"
+description: "The 19 most relevant documents for the next step, selected by the analyses."
+---
+
+The purpose of this study was to decide which sources matter most. A document is on the list
+when **at least two analyses point to it** (local citations, co-citation network, coupling
+clusters, historiograph, thematic map), or when it studies **early or enrollment-time
+prediction** directly. Abbreviations in *Found by*: LCS = local citations, CC = co-citation,
+CP = coupling, H = historiograph, R = most cited references.
+
+## Theory: why students leave
+
+| Document | Title | Found by |
+|---|---|---|
+| Tinto 1975 | [Dropout from higher education: a theoretical synthesis of recent research](https://doi.org/10.3102/00346543045001089) | R, CC, RPYS |
+| Bean 1980 | [Dropouts and turnover: the synthesis and test of a causal model of student attrition](https://doi.org/10.1007/bf00976194) | R, CC |
+| Aina et al. 2021 | [The determinants of university dropout: a review of the socio-economic literature](https://doi.org/10.1016/j.seps.2021.101102) | LCS, CC, CP |
+| Behr et al. 2020 | [Dropping out of university: a literature review](https://doi.org/10.1002/rev3.3202) | LCS, CC, CP |
+| Heublein 2014 | [Student drop-out from German higher education institutions](https://doi.org/10.1111/ejed.12097) | R, CC |
+
+## Methods: baselines and good practice
+
+| Document | Title | Found by |
+|---|---|---|
+| Delen 2010 | [A comparative analysis of machine learning techniques for student retention management](https://doi.org/10.1016/j.dss.2010.06.003) | R, CC |
+| Aulck et al. 2016 | [Predicting student dropout in higher education](https://doi.org/10.48550/arxiv.1606.06364) | R, CC |
+| Romero & Ventura 2010 | [Educational data mining: a review of the state of the art](https://doi.org/10.1109/tsmcc.2010.2053532) | R, CC |
+| Kemper et al. 2020 | [Predicting student dropout: a machine learning approach](https://doi.org/10.1080/21568235.2020.1718520) | LCS, CC, CP, H |
+| Fernández-García et al. 2021 | [A real-life machine learning experience for predicting university dropout at different stages using academic data](https://doi.org/10.1109/access.2021.3115851) | LCS, CP |
+| Flores et al. 2022 | [Comparison of predictive models with balanced classes using the SMOTE method for the forecast of student dropout in higher education](https://doi.org/10.3390/electronics11030457) | CP, thematic map |
+
+## Closest studies: early and enrollment-time prediction
+
+| Document | Title | Found by |
+|---|---|---|
+| Ortiz-Lozano et al. 2018 | [University student retention: best time and data to identify undergraduate students at risk of dropout](https://doi.org/10.1080/14703297.2018.1502090) | LCS, CP |
+| Behr et al. 2020b | [Early prediction of university dropouts: a random forest approach](https://doi.org/10.1515/jbnst-2019-0006) | CP |
+| Cannistrà et al. 2021 | [Early-predicting dropout of university students: an application of innovative multilevel machine learning and statistical techniques](https://doi.org/10.1080/03075079.2021.2018415) | author impact, collaboration |
+| Opazo et al. 2021 | [Analysis of first-year university student dropout through machine learning models: a comparison between universities](https://doi.org/10.3390/math9202599) | LCS, H |
+| Álvarez et al. 2020 | [Predicting computer engineering students' dropout in Cuban higher education with pre-enrollment and early performance data](https://doi.org/10.3926/jotse.922) | title search, affiliations |
+| Sandoval et al. 2020 | [Early dropout prediction model: a case study of university leveling course students](https://doi.org/10.3390/su12229314) | CP |
+| Olaya et al. 2020 | [Uplift modeling for preventing student dropout in higher education](https://doi.org/10.1016/j.dss.2020.113320) | LCS, CP, H |
+| Respondek et al. 2017 | [Perceived academic control and academic emotions predict undergraduate university student success](https://doi.org/10.3389/fpsyg.2017.00243) | LCS, CC, CP |

@@ -1,0 +1,5 @@
+field,rows,distinct_before,distinct_after,cells_changed,merge_groups,clusters_fingerprint,clusters_ngram-fingerprint,clusters_metaphone3,clusters_levenshtein
+keywords,4993,2065,1966,274,20,0,0,147,3
+authors,1851,1678,1673,5,5,0,3,15,4
+affiliations,1749,650,648,10,2,0,0,44,0
+sources,576,421,421,0,0,0,0,27,0

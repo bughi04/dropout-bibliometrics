@@ -1,0 +1,1446 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{../output/figures/}}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+
+% colours of the earlier reports
+\definecolor{accent}{HTML}{C2410C}
+\definecolor{accentsoft}{HTML}{FDE7D9}
+\definecolor{blue}{HTML}{1E4E8C}
+\definecolor{bluesoft}{HTML}{DDE8F6}
+\definecolor{green}{HTML}{2F6B3A}
+\definecolor{greyline}{HTML}{9CA3AF}
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{muted}{HTML}{6B7280}
+% Okabe-Ito (colour-blind safe), used in all charts
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVerm}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiPink}{HTML}{CC79A7}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiSky}{HTML}{56B4E9}
+
+\newcommand{\qt}[1]{\texttt{\small #1}}
+\newcommand{\fn}[1]{\texttt{\footnotesize #1}}
+
+\pgfplotsset{
+  every axis/.append style={font=\scriptsize, axis line style={greyline},
+    tick style={greyline}, major grid style={gray!18}, label style={text=ink},
+    tick label style={text=ink}},
+}
+
+\setcounter{dbltopnumber}{2}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+
+\begin{document}
+
+\title{What the Literature on University Dropout\\Prediction Looks Like: A Science-Mapping Study\\with bibliometrix and OpenRefine}
+
+\author{\IEEEauthorblockN{Bogdan Mitroi}
+\IEEEauthorblockA{\textit{Faculty of Computer Science} \\
+\textit{West University of Timisoara}\\
+Timisoara, Romania \\
+bogdan.mitroi04@e-uvt.ro}
+}
+
+\maketitle
+
+\begin{abstract}
+This report is the qualitative continuation of the bibliometric study
+behind the project ``Can Enrollment Data Alone Predict University
+Dropout?''. The OpenAlex search from the previous report was run again
+(618 records), screened and de-duplicated to 588 documents, cleaned in
+OpenRefine (clustering of keywords, authors and affiliations, plus a
+97-entry keyword thesaurus) and analysed with bibliometrix. We used the
+descriptive tabs (sources, authors, documents) and every analysis of the
+SYNTHESIS menu: co-occurrence network, thematic map, thematic evolution,
+factorial analysis, co-citation network, historiograph, collaboration
+networks and bibliographic coupling. The field has two roots that meet
+in it: the sociological retention theory of Tinto, Spady and Bean and the
+machine-learning line of Delen, Dekker, Aulck and Romero. Since 2020 the
+centre of gravity has moved from ``decision tree'' studies to
+``at-risk students'', random forests, boosting and explainable models.
+Enrollment-time variables (high-school GPA, admission scores, financial
+aid, first-generation status) belong to a well-developed
+\textit{first-year students} theme. The analyses agree on a short list
+of about twenty documents that we will read in the next step.
+\end{abstract}
+
+\begin{IEEEkeywords}
+science mapping, bibliometrix, OpenRefine, student dropout, machine
+learning, OpenAlex
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+\textbf{Target subject.} Every year a large share of first-year
+university students leave their studies without a degree. Universities
+would like to know, as early as possible, which students are at risk, so
+that support can reach them before they leave. Our project asks a narrow
+version of this question: \emph{can the data a university already has on
+the day a student enrolls} (age, high-school results, admission score,
+study program, financial situation) \emph{predict who will drop out?}
+Such a model could be used before any grade exists, but it has to work
+with less information than models that use first-semester results or
+learning-platform logs.
+
+\textbf{Where we are.} In the previous report we built a keyword matrix
+from four controlled vocabularies, turned it into a Boolean query, and
+ran it on OpenAlex~\cite{priem2022}. The quantitative results showed a
+growing, international field of about six hundred documents (2015--2024)
+in which only about one title in ten mentions early, enrollment-time
+prediction. Counting papers does not tell us \emph{what} the field
+contains, \emph{how} its parts are connected or \emph{which} papers to
+read. This is the job of science mapping~\cite{donthu2021}.
+
+\textbf{Problems.} Three practical problems motivate this step:
+\begin{itemize}
+  \item The field is spread over education, psychology, economics and
+        computer science, so useful work appears under different names
+        (\emph{dropout}, \emph{attrition}, \emph{retention},
+        \emph{persistence}).
+  \item Bibliographic data is messy. The same concept appears under
+        several keywords (\emph{random forest}, \emph{random forest
+        comparison}), and the same author or institution under several
+        spellings. Without cleaning, networks split one concept into
+        several weak nodes.
+  \item There are too many papers to read. We need a reasoned way to
+        choose the most relevant ones for the next step.
+\end{itemize}
+
+\textbf{Relevance.} A clean map of the field tells us which theories the
+features of our model should come from, which methods are the current
+baseline, which groups work on early prediction, and where our project
+fits. It also turns the reading list into a reproducible result instead
+of a personal choice.
+
+\textbf{Research questions.} Following the bibliometrix workflow of Aria
+and Cuccurullo~\cite{aria2017}, we ask:
+\begin{itemize}
+  \item[\textbf{RQ1.}] Which sources, authors, institutions and countries
+        form the core of the field?
+  \item[\textbf{RQ2.}] What is the \emph{conceptual structure}: which
+        themes exist, how developed and central are they, and how have
+        they changed between 2015 and 2024? Where do enrollment-time
+        variables appear?
+  \item[\textbf{RQ3.}] What is the \emph{intellectual structure}: which
+        earlier works does the field build on, and which schools of
+        thought do they form?
+  \item[\textbf{RQ4.}] What is the \emph{social structure}: who
+        collaborates with whom?
+  \item[\textbf{RQ5.}] Which documents are the most relevant to read in
+        the next step of the project?
+\end{itemize}
+
+Section~\ref{sec:method} describes the data and the workflow,
+Section~\ref{sec:results} presents the results of each analysis,
+Section~\ref{sec:similar} compares them with earlier bibliometric
+studies, and Section~\ref{sec:concl} concludes.
+
+%=====================================================================
+\section{Methodology}
+\label{sec:method}
+%=====================================================================
+
+The whole workflow is shown in Fig.~\ref{fig:workflow}. Every step is a
+script, so the study can be repeated from the raw data.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=5mm and 4.2mm,
+  stp/.style={draw=blue, fill=bluesoft, rounded corners=3pt, align=center,
+     text width=2.55cm, minimum height=1.55cm, inner sep=3pt},
+  tool/.style={draw=accent, fill=accentsoft, rounded corners=3pt, align=center,
+     text width=2.55cm, minimum height=1.55cm, inner sep=3pt},
+  res/.style={draw=green, fill=green!10, rounded corners=3pt, align=center,
+     text width=2.55cm, minimum height=1.55cm, inner sep=3pt},
+  note/.style={align=center, text width=2.6cm, font=\tiny, text=muted},
+  arr/.style={-{Latex[length=2mm]}, thick, greyline}]
+  % row 1
+  \node[stp] (kw) {\textbf{1. Keywords}\\keyword matrix from ERIC, UNESCO, ACM CCS, IEEE vocabularies};
+  \node[stp, right=of kw] (q) {\textbf{2. Query}\\Boolean query, title + abstract, 2015--2024, English};
+  \node[stp, right=of q] (oa) {\textbf{3. OpenAlex API}\\618 works (JSON)\\+ 13{,}264 cited works};
+  \node[stp, right=of oa] (scr) {\textbf{4. Screening}\\title check (23 out)\\duplicates (7 out)\\$\Rightarrow$ \textbf{588}};
+  \node[tool, right=of scr] (or) {\textbf{5. OpenRefine}\\clustering (4 methods)\\keyword thesaurus\\operation history};
+  % row 2 (right to left)
+  \node[tool, below=9mm of or] (bx) {\textbf{6. bibliometrix}\\\fn{convert2df()}\\cleaned fields\\$\Rightarrow$ data frame \fn{M}};
+  \node[stp, left=of bx] (desc) {\textbf{7. Descriptive}\\Overview, Sources, Authors, Documents};
+  \node[stp, left=of desc] (syn) {\textbf{8. SYNTHESIS}\\conceptual, intellectual, social structure, coupling};
+  \node[stp, left=of syn] (fig) {\textbf{9. Figures}\\redrawn with pgfplots / Python from bibliometrix output};
+  \node[res, left=of fig] (read) {\textbf{10. Reading list}\\documents chosen by several analyses};
+  \draw[arr] (kw) -- (q); \draw[arr] (q) -- (oa); \draw[arr] (oa) -- (scr); \draw[arr] (scr) -- (or);
+  \draw[arr] (or) -- (bx); \draw[arr] (bx) -- (desc); \draw[arr] (desc) -- (syn); \draw[arr] (syn) -- (fig); \draw[arr] (fig) -- (read);
+  % notes
+  \node[note, above=1mm of kw] {\textit{previous reports}};
+  \node[note, above=1mm of q] {\textit{previous reports}};
+  \node[note, above=1mm of oa] {rerun 2 Dec 2026};
+  \node[note, above=1mm of scr] {R, \fn{02\_screen.R}};
+  \node[note, above=1mm of or] {OpenRefine 3.10 (API)};
+  \node[note, below=1mm of bx] {R 4.5, bibliometrix 5.6};
+  \node[note, below=1mm of desc] {RQ1};
+  \node[note, below=1mm of syn] {RQ2--RQ4};
+  \node[note, below=1mm of read] {RQ5};
+  \begin{scope}[on background layer]
+    \node[draw=greyline, dashed, rounded corners=4pt, inner sep=2.5mm, fit=(kw)(q)(oa)(scr)(or), label={[font=\scriptsize\bfseries, text=blue]left:{\rotatebox{90}{data}}}] {};
+    \node[draw=greyline, dashed, rounded corners=4pt, inner sep=2.5mm, fit=(read)(fig)(syn)(desc)(bx), label={[font=\scriptsize\bfseries, text=blue]left:{\rotatebox{90}{analysis}}}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Workflow of the study. Blue boxes are steps done in R or
+Python, orange boxes are the two tools required by the course
+(OpenRefine for cleaning, bibliometrix for analysis), and the green box
+is the output used in the next step of the project.}
+\label{fig:workflow}
+\end{figure*}
+
+\subsection{Keywords and thesaurus}
+
+The keywords come from the keyword matrix of the previous report, which
+checked every concept against the ERIC Thesaurus~\cite{eric}, the UNESCO
+Thesaurus~\cite{unesco}, the ACM CCS~\cite{acmccs} and the IEEE
+Taxonomy~\cite{ieeetax}. Table~\ref{tab:matrix} gives a short version.
+Three concept blocks are used in the query: the \emph{outcome}
+(dropout), the \emph{method} (prediction, machine learning) and the
+\emph{population} (higher education). The fourth concept, the
+\emph{timing} of the prediction, has no term in any vocabulary, so it is
+not a search block; we look for it later in the maps.
+
+\begin{table}[t]
+\caption{Keyword matrix (short version). Bold terms are in the query.}
+\label{tab:matrix}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Concept} & \textbf{Terms (vocabulary)} \\
+\midrule
+(A) Outcome & \textbf{dropout}, \textbf{drop-out} (ERIC \emph{Dropouts}); \textbf{attrition}; \textbf{student retention} (ERIC \emph{School Holding Power}); \textbf{at-risk student} \\
+(B) Method & \textbf{machine learning}, \textbf{deep learning} (ACM, IEEE); \textbf{data mining}; \textbf{learning analytics} (ERIC); \textbf{early warning}; \textbf{prediction}, \textbf{predictive}, \textbf{classification} \\
+(C) Population & \textbf{university}, \textbf{higher education} (ERIC, UNESCO); \textbf{college}; \textbf{undergraduate}; \textbf{tertiary education} \\
+(D) Timing & early prediction, first-year students, admission data (ERIC \emph{Predictor Variables}); not used as a block \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A second thesaurus was built \emph{for cleaning}. OpenAlex assigns
+keywords to every paper automatically, and they are very specific: the
+588 documents carry 2{,}065 distinct keywords, most of them used only
+once. We grouped variants of the same method or concept under one
+canonical term, following the terms of the keyword matrix
+(Table~\ref{tab:thesaurus}). The thesaurus has 97 entries mapped to 20
+canonical terms. It only joins terms that mean the same thing in our
+context; broader terms (e.g., \emph{institutional factors} and
+\emph{institutional support}) were kept apart.
+
+\begin{table}[t]
+\caption{Keyword thesaurus used in OpenRefine (excerpt).}
+\label{tab:thesaurus}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Canonical term} & \textbf{Variants merged into it (examples)} \\
+\midrule
+MACHINE LEARNING & machine learning classifiers / prediction / models; hybrid machine learning (11 variants) \\
+NEURAL NETWORKS & deep learning, LSTM, CNN, BP neural network, deep neural network (16) \\
+DECISION TREE & J48, C4.5 / C5.0 decision tree, CART \\
+BOOSTING & gradient boosting, XGBoost, AdaBoost, LightGBM, CatBoost \\
+CLASS IMBALANCE & SMOTE, synthetic minority oversampling \\
+EXPLAINABLE AI & SHAP, interpretability, interpretable classifiers \\
+EARLY WARNING SYSTEMS & early warning system, early alert systems \\
+AT-RISK STUDENTS & at-risk student identification \\
+FIRST-YEAR STUDENTS & freshmen, first-year university students \\
+COVID-19 PANDEMIC & COVID-19, pandemic impact on higher education \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Database, query and export}
+
+We kept OpenAlex as the only database. It is free, its API makes every
+search exactly repeatable, it covers more than Scopus~\cite{alperin2024}
+and its reference lists are comparable to Web of Science and
+Scopus~\cite{culbert2024}. bibliometrix reads OpenAlex data directly
+(\fn{dbsource = "openalex\_api"}), so no format conversion is needed.
+The query is the one from the previous report:
+
+\smallskip
+\noindent\fbox{\parbox{0.96\columnwidth}{\raggedright\scriptsize\ttfamily
+title: (dropout OR "drop-out" OR attrition OR "at-risk student" OR "student retention")
+NOT (patient OR patients OR therapy OR treatment OR employee OR employees OR trial OR clinic)\\[2pt]
+AND title+abstract: ("machine learning" OR "deep learning" OR "data mining" OR
+"early warning" OR "learning analytics" OR prediction OR predictive OR
+classification) AND (university OR "higher education" OR college OR
+undergraduate OR "tertiary education") NOT MOOC NOT MOOCs\\[2pt]
+filters: publication\_year 2015--2024, language en, type article | review | book-chapter}}
+\smallskip
+
+The search was run again on \textbf{2 December 2026} and returned
+\textbf{618} records (588 on 10 November): OpenAlex keeps adding and
+re-indexing works, so the result of the same query changes over time.
+The records were downloaded through the API as JSON, one request per
+publication year, with all fields (authors and their institutions and
+countries, source, keywords, concepts, citation counts and the list of
+referenced works). OpenAlex gives references only as work IDs, so the
+13{,}264 cited works were also downloaded (authors, year, source,
+volume, pages, DOI). From them we rebuilt the reference strings
+(\emph{``TINTO V, 1975, REV EDUC RES, V45, P89''}) that bibliometrix needs
+for co-citation and reference analyses.
+
+\subsection{Screening and de-duplication}
+
+A title check, with the same rules as before, removed 23 records: 9 with
+non-English titles that the language filter missed (mostly Indonesian),
+8 off-topic (survey panel attrition, language attrition, workforce
+attrition, a chemistry model) and 6 about secondary school only. The new
+step in this report is de-duplication: 7 works appeared twice in
+OpenAlex with different IDs (e.g., a preprint and the published
+version, or the same chapter in two collections). We kept the record
+with more citations and references. The final dataset has
+\textbf{588 documents}.
+
+\subsection{Data cleaning with OpenRefine}
+
+bibliometrix stores multi-valued fields (keywords, authors,
+affiliations) as one text cell separated by ``;''. To clean them in
+OpenRefine we split each field into a long table (one row per document
+and value) and loaded the four tables as OpenRefine projects through its
+HTTP API, so every action is recorded. For each field we:
+\begin{enumerate}
+  \item trimmed and collapsed white space;
+  \item ran the four clustering methods of OpenRefine: key collision with
+        \emph{fingerprint}, \emph{n-gram fingerprint} and
+        \emph{metaphone3}, and nearest neighbour with
+        \emph{Levenshtein} distance (radius~1);
+  \item reviewed every proposed cluster by hand and merged it only when
+        the values were the same entity;
+  \item applied the keyword thesaurus as a mass edit.
+\end{enumerate}
+The operation history of each project was exported as JSON, so the same
+cleaning can be re-applied in the OpenRefine interface (Undo/Redo
+$\rightarrow$ Apply). The cleaned tables were joined back into the
+bibliometrix data frame.
+
+Table~\ref{tab:clean} summarises the result. Of 243 proposed clusters,
+only \textbf{21} were accepted. Most metaphone3 clusters group different
+concepts that start with the same words (\emph{institutional factors},
+\emph{institutional commitment}, \emph{institutional support}; or
+\emph{predictors of dropout} and \emph{predictors of retention}), so they
+were rejected. Levenshtein pairs such as \emph{motivation} /
+\emph{amotivation} and \emph{maternal} / \emph{paternal age} are also
+different. Accepted merges include \emph{random forest comparison}
+$\rightarrow$ \emph{random forest}, \emph{gradient boosting decision
+tree} $\rightarrow$ \emph{boosting}, \emph{Julio Laria Menchaca}
+$\rightarrow$ \emph{Julio Laria-Menchaca}, \emph{Alfredo Guzmán}
+$\rightarrow$ \emph{Alfredo Guzmán Rincón} (same co-authors and topic)
+and \emph{Amsterdam UMC location Vrije Universiteit Amsterdam}
+$\rightarrow$ \emph{Amsterdam UMC}. Pairs without enough evidence
+(\emph{Jung Hun Lee} / \emph{Jung-Hun Lee}, different papers and
+institutions) were kept apart. Source names needed no change. The
+largest effect is on keywords: 274 cells changed and the number of
+distinct keywords fell from 2{,}065 to 1{,}966. This matters for the
+networks, because a method like boosting now appears as one node with 30
+occurrences instead of several nodes with two or three.
+
+\begin{table}[t]
+\caption{Cleaning in OpenRefine (rows = document--value pairs).}
+\label{tab:clean}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Field} & \textbf{Rows} & \textbf{Distinct} & \textbf{Distinct} & \textbf{Cells} & \textbf{Clusters} \\
+ & & \textbf{before} & \textbf{after} & \textbf{changed} & \textbf{prop./acc.} \\
+\midrule
+Keywords     & 4{,}993 & 2{,}065 & 1{,}966 & 274 & 150 / 11$^{\ast}$ \\
+Authors      & 1{,}851 & 1{,}678 & 1{,}673 & 5   & 22 / 9 \\
+Affiliations & 1{,}749 & 650     & 648     & 10  & 44 / 1 \\
+Sources      & 576     & 421     & 421     & 0   & 27 / 0 \\
+\midrule
+Total        &         &         &         & 289 & 243 / 21 \\
+\bottomrule
+\multicolumn{6}{@{}p{0.95\columnwidth}@{}}{\tiny $^{\ast}$ plus the 97-entry thesaurus
+(20 groups). Authors: the same pair can be proposed by several methods.}
+\end{tabular}
+\end{table}
+
+\subsection{bibliometrix analyses and why they were chosen}
+
+The cleaned data frame was analysed with bibliometrix 5.6 in R. We ran
+the functions behind biblioshiny as scripts, so every number in this
+report can be traced to a line of code. Table~\ref{tab:analyses} lists
+the analyses and what each one tells us. A few choices apply to all
+of them:
+\begin{itemize}
+  \item \textbf{Keyword field.} We used the OpenAlex keywords
+        (bibliometrix field \fn{DE}) after cleaning. The other keyword
+        field (\fn{ID}, OpenAlex concepts) is too broad
+        (\emph{psychology}, \emph{computer science}) to separate themes.
+  \item \textbf{Query terms.} Words that are part of the query
+        (\emph{student retention}, \emph{student dropout prediction},
+        \emph{higher education}, \emph{university dropout},
+        \emph{school dropout}, \emph{student attrition},
+        \emph{university students}, \emph{undergraduate students})
+        occur in almost every record and link everything to everything.
+        They were removed from the thematic map, thematic evolution and
+        factorial analysis, but kept in the co-occurrence network, where
+        they show how the query concepts connect.
+  \item \textbf{Clustering.} All networks use bibliometrix's
+        association-strength normalisation~\cite{vaneck2009} and the
+        Louvain algorithm~\cite{blondel2008}. The first runs with the
+        default \emph{walktrap} algorithm gave one giant cluster, which
+        hides the structure.
+  \item \textbf{Countries.} OpenAlex already gives one clean country per
+        affiliation. We did not use bibliometrix's text extraction of
+        countries, because it matched ``OMAN'' inside ``ROMANIA'' and
+        ``NIGER'' inside ``NIGERIA''.
+\end{itemize}
+
+\begin{table*}[t]
+\caption{bibliometrix analyses used in this study, grouped as in the biblioshiny menu.}
+\label{tab:analyses}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}p{3.3cm}p{4.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Menu} & \textbf{Analysis (function)} & \textbf{Main settings} & \textbf{Why it matters here} \\
+\midrule
+Overview & Main information, annual production (\fn{biblioAnalysis}) & 588 docs, 2015--2024 & size and growth of the field; context for every other result \\
+Sources & Most relevant sources, Bradford's law~\cite{bradford1934}, source local impact (\fn{bradford}, \fn{Hindex}) & h-index from citations in OpenAlex & where to search and publish; the core journals \\
+Authors & Lotka's law~\cite{lotka1926}, author local impact, affiliations, countries (\fn{lotka}, \fn{Hindex}) & corresponding-author country; SCP/MCP & who the experts are; how concentrated the field is \\
+Documents & Local cited documents and references, RPYS~\cite{marx2014}, trend topics (\fn{localCitations}, \fn{rpys}, \fn{fieldByYear}) & min.\ frequency 5, 3 topics per year & which papers the field itself relies on; its historical roots \\
+\midrule
+Conceptual structure & Co-occurrence network (\fn{networkPlot}) & 40 keywords, Louvain, edges $\geq 2$ & how the query concepts and methods connect \\
+ & Thematic map~\cite{cobo2011} (\fn{thematicMap}) & 200 keywords, min.\ freq.\ 4, query terms removed & which themes are central and developed (motor), basic, niche or emerging \\
+ & Thematic evolution (\fn{thematicEvolution}) & cuts 2019 / 2022, min.\ freq.\ 3 & how the themes changed over three periods \\
+ & Factorial analysis (\fn{conceptualStructure}, MCA) & keywords used in $\geq 10$ docs, 4 clusters & a second, independent view of the themes \\
+\midrule
+Intellectual structure & Co-citation network~\cite{small1973} & 30 references, edges $\geq 3$, Louvain & which schools of thought the field builds on \\
+ & Historiograph~\cite{garfield2004} (\fn{histNetwork}) & 20 most locally cited documents & the direct citation path inside the field \\
+\midrule
+Social structure & Collaboration networks (countries, authors) & countries: 35 nodes; authors: components & who works with whom; isolated groups \\
+\midrule
+Coupling & Bibliographic coupling of documents~\cite{kessler1963} (\fn{couplingMap}) & 300 docs, references as unit, local impact & groups of current papers that share references; core papers of each group \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Some tabs were not used, because they add little to the research
+questions: the three-field plot and word clouds repeat the keyword
+results, the ``Most Global Cited Documents'' list rewards old general
+papers outside the field (we use local citations instead), and the world
+map shows the same information as the country collaboration network.
+The bibliometrix figures are hard to read at paper size (overlapping
+labels, small text), so we redrew them. The networks and maps were drawn
+in Python from the nodes, links and clusters exported from bibliometrix
+(nothing was recomputed), and the charts were drawn with pgfplots from
+the bibliometrix tables. All charts use the colour-blind-safe Okabe--Ito
+palette and label clusters directly.
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+%=====================================================================
+
+\subsection{Overview}
+
+Table~\ref{tab:main} gives the main information about the dataset. The
+588 documents come from 421 sources, were written by 1{,}663 authors and
+cite 13{,}207 distinct references. Output grew by 13.9\% per year, from
+32 documents in 2015 to 103 in 2024 (Fig.~\ref{fig:annual}, top). The
+average document has 35.8 citations. Citations per year since
+publication grew almost every year, from 3.2 for 2015 papers to about
+10 for 2023 papers (Fig.~\ref{fig:annual}, bottom), so recent work is
+read and cited quickly: the field is active.
+
+\begin{table}[t]
+\caption{Main information about the dataset (bibliometrix).}
+\label{tab:main}
+\centering
+\scriptsize
+\begin{tabular}{@{}lr@{\hspace{10pt}}lr@{}}
+\toprule
+Timespan & 2015--2024 & Authors & 1{,}663 \\
+Sources & 421 & Single-authored docs & 101 \\
+Documents & 588 & Co-authors per doc & 3.15 \\
+\quad articles & 536 & International co-auth. & 15.5\% \\
+\quad book chapters & 36 & Author keywords (DE) & 1{,}966 \\
+\quad reviews & 16 & Keywords Plus (ID) & 561 \\
+Annual growth rate & 13.9\% & References & 13{,}207 \\
+Avg.\ citations / doc & 35.8 & Avg.\ document age & 5.4 y \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=6mm, xticklabels at=edge bottom},
+  width=\columnwidth, height=3.4cm, xmin=2014.4, xmax=2024.6,
+  xtick={2015,...,2024}, x tick label style={/pgf/number format/1000 sep={}},
+  ymajorgrids, enlarge y limits={upper, value=0.18}, ymin=0]
+\nextgroupplot[ybar, bar width=9pt, ylabel={documents},
+  nodes near coords, nodes near coords style={font=\tiny, text=ink}]
+  \addplot[fill=oiBlue, draw=none] coordinates {\input{../output/figdata/pgf_annual.tex}};
+\nextgroupplot[ylabel={citations / year}, ymax=12]
+  \addplot[oiVerm, thick, mark=*, mark size=1.6pt] coordinates {\input{../output/figdata/pgf_citeyear.tex}};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Annual production (top) and mean citations per document per
+year since publication (bottom). Two panels instead of one chart with two
+y-axes.}
+\label{fig:annual}
+\end{figure}
+
+\subsection{Sources}
+
+Table~\ref{tab:sources} lists the most relevant sources. Two journals
+stand out: \emph{Frontiers in Education} (14 documents, h-index 11) and
+the \emph{Journal of College Student Retention: Research, Theory \&
+Practice} (13 documents, h-index 10, the most cited source with 770
+citations). The second one is the specialist journal of the retention
+community and has published on the topic since 2015, while most other
+core sources (\emph{IEEE Access}, \emph{Applied Sciences},
+\emph{Education and Information Technologies}) entered after 2019 and
+come from computer science. The list shows the two-sided nature of the
+field already at the level of journals.
+
+Bradford's law (Fig.~\ref{fig:bradford}) splits the sources into three
+zones with roughly the same number of documents. The core (zone~1) has
+\textbf{56 sources} with 194 documents; zone~2 has 174 sources with 191
+documents; zone~3 has 191 sources with one document each. The core is
+small compared to the 421 sources, but the long tail is very long: one
+third of the literature is spread over sources that published only one
+paper on the topic. A search limited to a few journals would miss most of
+the field.
+
+\begin{table}[t]
+\caption{Most relevant sources and their local impact.}
+\label{tab:sources}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Source} & \textbf{Docs} & \textbf{h} & \textbf{Citations} & \textbf{Since} \\
+\midrule
+Frontiers in Education & 14 & 11 & 635 & 2019 \\
+J.\ College Student Retention & 13 & 10 & 770 & 2015 \\
+Sustainability & 8 & 8 & 582 & 2018 \\
+IEEE Access & 7 & 7 & 512 & 2021 \\
+Applied Sciences & 6 & 6 & 633 & 2021 \\
+PLoS ONE & 6 & 6 & 431 & 2019 \\
+Int.\ J.\ Adv.\ Comp.\ Sci.\ Appl.\ (IJACSA) & 6 & 6 & 216 & 2019 \\
+Studies in Higher Education & 6 & 6 & 204 & 2019 \\
+IEEE Trans.\ Learning Technologies & 5 & 5 & 285 & 2019 \\
+Education and Information Technologies & 5 & 5 & 271 & 2021 \\
+European J.\ of Higher Education & 4 & 4 & 473 & 2017 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=4.3cm, xmode=log, xmin=1, xmax=421,
+  ymin=0, ymax=600, xlabel={source rank (log scale)}, ylabel={cumulative documents},
+  ymajorgrids, log ticks with fixed point]
+  \fill[oiBlue!10] (axis cs:1,0) rectangle (axis cs:56,600);
+  \fill[oiSky!10] (axis cs:56,0) rectangle (axis cs:230,600);
+  \addplot[oiBlue, thick, no marks] coordinates {\input{../output/figdata/pgf_bradford.tex}};
+  \draw[greyline, dashed] (axis cs:56,0) -- (axis cs:56,600);
+  \draw[greyline, dashed] (axis cs:230,0) -- (axis cs:230,600);
+  \node[font=\tiny, text=ink, align=center] at (axis cs:7.5,520) {zone 1\\56 sources\\194 docs};
+  \node[font=\tiny, text=ink, align=center] at (axis cs:113,140) {zone 2\\174 sources\\191 docs};
+  \node[font=\tiny, text=ink, align=center] at (axis cs:315,140) {zone 3\\191\\sources};
+\end{axis}
+\end{tikzpicture}
+\caption{Bradford's law: cumulative documents by source rank. 576
+documents have a source in OpenAlex.}
+\label{fig:bradford}
+\end{figure}
+
+\subsection{Authors, institutions and countries}
+
+\textbf{Productivity.} Authorship is very spread out. Lotka's law
+(Fig.~\ref{fig:lotka}) shows that 1{,}509 authors (90.6\%) wrote only one
+document in the dataset, 134 wrote two, and only 22 wrote three or more.
+The fitted exponent is $\beta = 3.77$, much steeper than Lotka's classic
+value of 2: there is no large group of specialists who publish on this
+topic again and again. Most authors write one study, often about their own
+university, and move on.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=4.1cm, ymode=log, xmin=0.6, xmax=6.4,
+  xtick={1,...,6}, ymin=0.0003, ymax=1.5, xlabel={documents written},
+  ylabel={share of authors (log)}, ymajorgrids,
+  legend style={font=\tiny, draw=greyline, fill=white, at={(0.97,0.95)}, anchor=north east}]
+  \addplot[oiVerm, dashed, thick, no marks, smooth] coordinates {\input{../output/figdata/pgf_lotka_th.tex}};
+  \addlegendentry{Lotka fit, $C/n^{3.77}$}
+  \addplot[oiBlue, only marks, mark=*, mark size=2pt] coordinates {\input{../output/figdata/pgf_lotka_obs.tex}};
+  \addlegendentry{observed}
+  \node[font=\tiny, text=ink, anchor=west] at (axis cs:1.12,0.906) {1{,}509 authors};
+  \node[font=\tiny, text=ink, anchor=west] at (axis cs:2.12,0.0805) {134};
+  \node[font=\tiny, text=ink, anchor=west] at (axis cs:3.12,0.0102) {17};
+\end{axis}
+\end{tikzpicture}
+\caption{Lotka's law: share of authors by number of documents written.}
+\label{fig:lotka}
+\end{figure}
+
+\textbf{Local impact.} Table~\ref{tab:authors} ranks authors by their
+h-index inside the dataset. \textbf{Ana B. Bernardo} (University of
+Oviedo) leads with six papers and h-index 6. Her group links psychology
+(satisfaction, self-regulation, engagement) with dropout prediction.
+Huijser, West and Heath are the Australian authors of a large
+learning-analytics retention project. Masci and Cannistrà belong to the
+Politecnico di Milano group that builds early-prediction models from
+administrative data, which is the closest to our project. Albán and
+Mauricio wrote one of the first systematic reviews of data mining for
+university dropout.
+
+\begin{table}[t]
+\caption{Authors with the highest local h-index.}
+\label{tab:authors}
+\centering
+\scriptsize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Author} & \textbf{h} & \textbf{g} & \textbf{Citations} & \textbf{Docs} \\
+\midrule
+Bernardo, A.\,B. & 6 & 6 & 342 & 6 \\
+Huijser, H. & 4 & 6 & 137 & 6 \\
+West, D. & 4 & 6 & 137 & 6 \\
+Heath, D. & 4 & 5 & 136 & 5 \\
+Masci, C. & 3 & 3 & 200 & 3 \\
+Albán, M. & 3 & 3 & 178 & 3 \\
+Mauricio, D. & 3 & 3 & 178 & 3 \\
+Cannistrà, M. & 3 & 3 & 128 & 3 \\
+Singh, H.\,P. & 3 & 3 & 110 & 3 \\
+Rotem, N.; Shustak, E.; Yair, G. & 3 & 3 & 93 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Institutions.} After the OpenRefine cleaning, the most
+productive affiliations are Spanish and Latin American
+(Fig.~\ref{fig:affil}). The University of Granada (21), Tecnológico de
+Monterrey (18) and the University of Oviedo (18) lead. Amsterdam UMC (17)
+and VU Amsterdam (12) come from medical and health-science education,
+and the Politecnico di Milano (15) and University of Tübingen (14) from
+Italian and German dropout research. The counts are by affiliation
+mention, so a paper with three authors from the same university counts
+three times.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.55\columnwidth, height=5.1cm, xbar, bar width=6pt, xmin=0, xmax=25,
+  y dir=reverse, symbolic y coords/.expanded={\input{../output/figdata/pgf_affil_sym.tex}},
+  ytick=data, y tick label style={font=\tiny, align=right}, xlabel={affiliation mentions},
+  xmajorgrids, nodes near coords, nodes near coords style={font=\tiny, text=ink},
+  enlarge y limits=0.06, axis y line*=left, axis x line*=bottom]
+  \addplot[fill=oiBlue, draw=none] coordinates {\input{../output/figdata/pgf_affil.tex}};
+\end{axis}
+\end{tikzpicture}
+\caption{Most relevant affiliations (after cleaning).}
+\label{fig:affil}
+\end{figure}
+
+\textbf{Countries.} Fig.~\ref{fig:countries} shows the country of the
+corresponding author. The USA leads clearly (77 documents), followed by
+Spain (31), Germany (28) and Brazil (22). Most papers are national: the
+USA has only 6 multi-country publications (MCP ratio 0.08), while
+Colombia (0.50), Australia (0.33), the United Kingdom (0.29) and Italy
+(0.28) collaborate much more. For 139 documents OpenAlex has no
+corresponding-author country, so the counts are lower bounds.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\columnwidth, height=5cm, xbar stacked, bar width=6.5pt, xmin=0, xmax=85,
+  y dir=reverse, symbolic y coords/.expanded={\input{../output/figdata/pgf_cc_sym.tex}},
+  ytick=data, y tick label style={font=\tiny}, xlabel={documents (corresponding author)},
+  xmajorgrids, enlarge y limits=0.06, axis y line*=left, axis x line*=bottom,
+  legend style={font=\tiny, draw=none, fill=none, at={(0.98,0.04)}, anchor=south east}, legend cell align=left]
+  \addplot[fill=oiBlue, draw=white, line width=0.6pt] coordinates {\input{../output/figdata/pgf_cc_scp.tex}};
+  \addlegendentry{single-country (SCP)}
+  \addplot[fill=oiOrange, draw=white, line width=0.6pt] coordinates {\input{../output/figdata/pgf_cc_mcp.tex}};
+  \addlegendentry{multi-country (MCP)}
+\end{axis}
+\end{tikzpicture}
+\caption{Corresponding author's country (139 documents without a
+country are not shown).}
+\label{fig:countries}
+\end{figure}
+
+\subsection{Documents}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_cooccurrence.pdf}
+\caption{Keyword co-occurrence network (40 keywords, Louvain clusters
+from bibliometrix, links used in at least two documents). Node size =
+number of documents; label size grows with frequency.}
+\label{fig:cooc}
+\end{figure*}
+
+\textbf{Local citations.} Global citation counts favour papers that are
+popular outside the field. Local citations (how often a paper is cited
+by the other 587 papers) measure its importance \emph{for this field}.
+Table~\ref{tab:lcs} lists the most locally cited documents. The clear
+leader is Kemper et al.~\cite{kemper2020}, ``Predicting student dropout:
+a machine learning approach'' (29 local citations). It predicts dropout
+at a German university from administrative exam data with decision trees
+and logistic regression, and is the reference baseline for our project.
+The list mixes three kinds of work: \emph{prediction studies} (Kemper,
+Fernández-García~\cite{fernandez2021}, Opazo, Abu-Oda), \emph{reviews}
+of the causes of dropout (Behr et al.~\cite{behr2020}, Aina et
+al.~\cite{aina2021}) and \emph{psychological} studies (Respondek et
+al.~\cite{respondek2017}). Ortiz-Lozano et al.~\cite{ortizlozano2018}
+ask directly ``what is the best time and data to identify students at
+risk'', which is our research question. Yu et al.\ appears as a 2021
+paper, but its DOI shows it was published in 2010; OpenAlex dates it
+wrongly.
+
+\begin{table}[t]
+\caption{Most locally cited documents (LCS = citations from the
+dataset, GCS = all citations in OpenAlex).}
+\label{tab:lcs}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Document} & \textbf{Topic} & \textbf{LCS} & \textbf{GCS} \\
+\midrule
+Kemper et al.\ 2020 & ML prediction, admin.\ data & 29 & 267 \\
+Respondek et al.\ 2017 & academic control, emotions & 17 & 298 \\
+Yu et al.\ 2021$^{\ast}$ & data mining, retention & 17 & 122 \\
+Ortiz-Lozano et al.\ 2018 & best time and data & 15 & 154 \\
+Behr et al.\ 2020 & literature review & 15 & 312 \\
+Fernández-García et al.\ 2021 & ML at several stages & 15 & 110 \\
+Aina et al.\ 2021 & socio-economic review & 15 & 321 \\
+Mubarak et al.\ 2020 & online interaction logs & 14 & 240 \\
+Opazo et al.\ 2021 & first-year, two universities & 13 & 78 \\
+Abu-Oda \& El-Halees 2015 & data mining case study & 12 & 100 \\
+\bottomrule
+\multicolumn{4}{@{}l@{}}{\tiny $^{\ast}$ published in 2010 (OpenAlex date error).}
+\end{tabular}
+\end{table}
+
+\textbf{Cited references.} Table~\ref{tab:refs} lists the references
+cited most often by the dataset. The top is dominated by the classic
+theory of student departure: Tinto's 1975 synthesis~\cite{tinto1975} is
+cited by 141 of the 588 documents (24\%), far more than anything else,
+followed by Spady (1970), Tinto's book \emph{Leaving College} and Bean's
+causal models. Machine learning enters with Aulck et
+al.~\cite{aulck2016}, Breiman's random forests, Delen's comparison of
+classifiers~\cite{delen2010} and Romero and Ventura's review of
+educational data mining~\cite{romero2010}. Even the most technical
+papers cite Tinto: theory is still used to justify which features enter
+the model.
+
+\begin{table}[t]
+\caption{Most locally cited references.}
+\label{tab:refs}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lr@{\hspace{10pt}}lr@{}}
+\toprule
+\textbf{Reference} & \textbf{Cit.} & \textbf{Reference} & \textbf{Cit.} \\
+\midrule
+Tinto 1975 & 141 & Breiman 2001 & 30 \\
+Spady 1970 & 42 & Delen 2010 & 30 \\
+Tinto 1994 & 37 & Kemper 2020 & 29 \\
+Bean 1985 & 34 & Romero 2010 & 28 \\
+Bean 1980 & 33 & Cabrera 1993 & 27 \\
+Tinto 2006 & 33 & Del Bonifro 2020 & 26 \\
+Aulck 2016 & 32 & Dekker 2009 & 26 \\
+ & & Heublein 2014 & 24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Historical roots (RPYS).} Reference publication year spectroscopy
+counts the cited references by their year and marks the years cited more
+than their neighbours~\cite{marx2014}. Fig.~\ref{fig:rpys} shows the
+result. The peaks match the two roots of the field: \textbf{1970}
+(Spady), \textbf{1975} (Tinto, +144 above the 5-year median) and
+\textbf{1980} (Bean; Pascarella and Terenzini) on the theory side, and
+\textbf{2001} (Breiman's random forests, +129) and \textbf{2009--2010}
+(Dekker, Delen, Romero; +183 and +178) on the machine-learning side.
+Before 2000 the citations come almost only from retention theory; after
+2000 machine learning takes over.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=6mm, xticklabels at=edge bottom},
+  width=\columnwidth, height=3.3cm, xmin=1959, xmax=2025,
+  x tick label style={/pgf/number format/1000 sep={}}, xtick={1960,1970,...,2020}, ymajorgrids]
+\nextgroupplot[ylabel={cited refs}, ymin=0, ymax=1450]
+  \addplot[oiBlue, thick, no marks] coordinates {\input{../output/figdata/pgf_rpys_c.tex}};
+\nextgroupplot[ylabel={vs.\ 5-y median}, ymin=-60, ymax=215, xmax=2025]
+  \addplot[ycomb, oiVerm, line width=1.1pt, no marks] coordinates {\input{../output/figdata/pgf_rpys_d.tex}};
+  \node[font=\tiny, text=ink, anchor=south] at (axis cs:1970,49) {Spady};
+  \node[font=\tiny, text=ink, anchor=south] at (axis cs:1975,146) {Tinto};
+  \node[font=\tiny, text=ink, anchor=south] at (axis cs:1980,77) {Bean};
+  \node[font=\tiny, text=ink, anchor=south] at (axis cs:2001,131) {Breiman};
+  \node[font=\tiny, text=ink, anchor=south, align=center] at (axis cs:2009.5,185) {Dekker, Delen,\\Romero};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Reference publication year spectroscopy, 1960--2024. Top: cited
+references by publication year. Bottom: deviation from the 5-year median
+(shown up to 2014, after which the last years are incomplete).}
+\label{fig:rpys}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_thematic_evolution.pdf}
+\caption{Thematic evolution in three periods (cut points 2019 and 2022).
+Box height = keyword occurrences in the theme; flows show the inclusion
+index between themes of consecutive periods.}
+\label{fig:tevo}
+\end{figure*}
+
+\textbf{Trend topics.} Fig.~\ref{fig:trend} shows, for each year, the
+keywords whose median year of use falls in that year (with the
+interquartile range). The vocabulary moves from \emph{attrition},
+\emph{predictors of retention} and \emph{student persistence}
+(2017--2019) to \emph{student retention}, \emph{first-year students},
+\emph{decision tree} (2020--2021), then to \emph{student dropout
+prediction} and \emph{academic performance} (2022) and finally to
+\emph{random forest}, \emph{boosting}, \emph{logistic regression} (2023)
+and \emph{early intervention} and \emph{self-efficacy} (2024). The field
+is changing its name: ``retention'' research is becoming ``dropout
+prediction'' research.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[tt/.style={oiBlue!45, line width=1.6pt, line cap=round}, ttdot/.style={oiBlue}]
+\begin{axis}[width=0.66\columnwidth, height=7.4cm, xmin=2014.5, xmax=2024.5,
+  ymin=-0.7, ymax=20.7, ytick={0,...,20}, yticklabels/.expanded={\input{../output/figdata/pgf_trend_labels.tex}},
+  y tick label style={font=\tiny}, xtick={2015,2017,...,2023}, x tick label style={/pgf/number format/1000 sep={}},
+  xmajorgrids, xlabel={year (dot = median, line = Q1--Q3)}, axis y line*=left, axis x line*=bottom,
+  clip=false]
+  \input{../output/figdata/pgf_trend.tex}
+\end{axis}
+\end{tikzpicture}
+\caption{Trend topics (keywords used at least 5 times; up to three per
+median year; dot size grows with frequency, shown in brackets).}
+\label{fig:trend}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig_cocitation.pdf}
+\caption{Co-citation network of the 30 most cited references (Louvain
+clusters from bibliometrix, links with at least three co-citations).}
+\label{fig:cocit}
+\end{figure*}
+
+\subsection{Conceptual structure}
+
+\textbf{Co-occurrence network.} The network of the 40 most frequent
+keywords (Fig.~\ref{fig:cooc}) has three clusters, and they correspond
+to three ways of looking at dropout:
+\begin{itemize}
+  \item \textbf{Retention and student factors} (17 keywords): student
+        retention, academic performance, first-year students, dropout
+        intention, grade point average, persistence, social integration,
+        socio-economic factors, motivation. This is the explanatory,
+        theory-driven view.
+  \item \textbf{Prediction methods} (18): student dropout prediction,
+        at-risk students, decision tree, random forest, educational data
+        mining, neural networks, logistic regression, boosting, class
+        imbalance, feature selection, SVM, naive Bayes, explainable AI.
+        This is the computer-science view.
+  \item \textbf{Analytics and early warning} (5): learning analytics,
+        early warning systems, school dropout prevention, online learning,
+        distance education. This is the applied view of institutions and
+        online programs.
+\end{itemize}
+The method cluster is dense: algorithms are almost always compared with
+each other (decision tree, random forest, logistic regression and
+boosting appear together). Class imbalance (29) and explainable AI (16)
+are now standard topics in it. The keyword \emph{school dropout} is
+frequent although school-only papers were removed; OpenAlex assigns it
+to many university papers, which is a limit of automatic keywords.
+
+
+
+\textbf{Thematic map.} The thematic map~\cite{cobo2011,callon1991}
+(Fig.~\ref{fig:tmap}) places each theme by its \emph{centrality} (how
+strongly it is linked to other themes, i.e., its relevance) and its
+\emph{density} (how strongly its own keywords are linked, i.e., its
+development). With the query terms removed, the 200 most frequent
+keywords form nine themes:
+\begin{itemize}
+  \item \textbf{Motor themes} (central and developed):
+        \emph{dropout intention} (with GPA, motivation, self-efficacy,
+        sense of belonging, STEM students), \emph{first-year students}
+        (social and academic integration, financial aid, academic
+        advising, first-generation students, \emph{high-school GPA},
+        \emph{SAT scores}) and \emph{academic performance} (gender, online
+        learning, COVID-19, mental health, socio-economic status).
+  \item \textbf{Basic theme} (central but less developed):
+        \emph{at-risk students}, the largest theme (671 occurrences),
+        which holds all the algorithms (decision tree, random forest,
+        neural networks, boosting, class imbalance, early warning
+        systems). It is the shared toolbox of the field.
+  \item Near the centre: \emph{educational data mining} (learning
+        analytics, engagement, explainable AI) and \emph{student
+        persistence} (institutional factors, demographic factors,
+        graduation rates).
+  \item \textbf{Niche theme}: \emph{sociodemographic factors}
+        (graduation, gender differences in dropout, nursing students,
+        admission requirements), very developed but isolated.
+  \item \textbf{Emerging or declining}: \emph{distance education} and
+        \emph{school dropout prevention}.
+\end{itemize}
+For our project the most important finding is the \emph{first-year
+students} theme. The variables a university has at enrollment
+(high-school GPA, admission test scores, financial aid,
+first-generation status) are its keywords, and the theme is a motor
+theme. Enrollment-time prediction is therefore not an isolated idea; it
+sits inside a well-developed retention theme. However, it is linked more
+to the theory side than to the \emph{at-risk students} method theme,
+which suggests a gap: few papers combine enrollment variables with
+current machine-learning methods.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_thematic_map.pdf}
+\caption{Thematic map (query terms removed, Louvain). Axes are the rank
+of centrality and density; bubble size is the number of keyword
+occurrences; labels show the three main keywords of each theme.}
+\label{fig:tmap}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_historiograph.pdf}
+\caption{Historiograph of the 20 most locally cited documents (arrows
+point from the citing to the cited document).}
+\label{fig:hist}
+\end{figure*}
+
+\textbf{Thematic evolution.} To see how the themes changed, the data was
+cut into three periods with a similar number of documents: 2015--2019
+(194), 2020--2022 (201) and 2023--2024 (193) (Fig.~\ref{fig:tevo}).
+\begin{itemize}
+  \item \textbf{2015--2019}: many small themes of similar size:
+        academic performance, first-year students, decision tree, GPA,
+        learning analytics, dropout risk factors, predictors of
+        retention, educational data mining, academic libraries.
+  \item \textbf{2020--2022}: \emph{decision tree} becomes the dominant
+        theme (274 occurrences), absorbing most method keywords of the
+        first period. New themes appear: social integration, student
+        satisfaction, school failure.
+  \item \textbf{2023--2024}: the method theme splits into
+        \emph{at-risk students} (149: boosting, explainable AI, early
+        warning) and \emph{random forest} (139: decision tree, logistic
+        regression, class imbalance). \emph{COVID-19}, \emph{student
+        engagement}, \emph{socio-economic factors} and \emph{student
+        motivation} appear as new themes.
+\end{itemize}
+The strongest links are \emph{decision tree}~$\rightarrow$~\emph{random
+forest} (inclusion index 0.41) and \emph{decision
+tree}~$\rightarrow$~\emph{at-risk students} (0.38): the method line is
+continuous, and it is moving from single trees towards ensembles and
+explainable models. \emph{Academic performance} and \emph{first-year
+students} are present in all three periods: they are the stable core of
+the field.
+
+
+
+\begin{table*}[t]
+\caption{Most relevant sources for the next step (reading list). ``Found
+by'': LCS = local citations, CC = co-citation network, CP = coupling
+cluster, H = historiograph, TM = thematic map keyword, R = cited
+reference ranking; ``title'' = found by searching the titles of the
+dataset for pre-enrollment terms.}
+\label{tab:reading}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}>{\raggedright\arraybackslash}X p{1.6cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Document} & \textbf{Title (source)} & \textbf{Found by} & \textbf{Why we read it} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Theory: which variables matter and why}} \\
+Tinto 1975 \cite{tinto1975} & Dropout from higher education: a theoretical synthesis of recent research (\emph{Rev.\ Educ.\ Res.}) & R, CC, RPYS & the model behind most feature choices; cited by 24\% of the dataset \\
+Bean 1980 & Dropouts and turnover: the synthesis and test of a causal model of student attrition (\emph{Res.\ High.\ Educ.}) & R, CC & background and environmental variables, many known at enrollment \\
+Aina et al.\ 2021 \cite{aina2021} & The determinants of university dropout: a review of the socio-economic literature (\emph{Socio-Econ.\ Plan.\ Sci.}) & LCS, CC, CP & which pre-enrollment characteristics explain dropout \\
+Behr et al.\ 2020 \cite{behr2020} & Dropping out of university: a literature review (\emph{Rev.\ Educ.}) & LCS, CC, CP & list of determinants and of the timing of dropout \\
+Heublein 2014 & Student drop-out from German higher education institutions (\emph{Eur.\ J.\ Educ.}) & R, CC & causes of dropout in a European system \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Methods: baseline models and good practice}} \\
+Delen 2010 \cite{delen2010} & A comparative analysis of machine learning techniques for student retention management (\emph{Decis.\ Support Syst.}) & R, CC & classic comparison of classifiers on freshman data; imbalance and sensitivity analysis \\
+Aulck et al.\ 2016 \cite{aulck2016} & Predicting student dropout in higher education (arXiv) & R, CC & registrar data only, close to our setting \\
+Romero \& Ventura 2010 \cite{romero2010} & Educational data mining: a review of the state of the art (\emph{IEEE TSMC-C}) & R, CC & vocabulary and methods of EDM \\
+Kemper et al.\ 2020 \cite{kemper2020} & Predicting student dropout: a machine learning approach (\emph{Eur.\ J.\ High.\ Educ.}) & LCS, CC, CP, H & most cited study in the field; administrative data; baseline to reproduce \\
+Fernández-García et al.\ 2021 \cite{fernandez2021} & A real-life machine learning experience for predicting university dropout at different stages using academic data (\emph{IEEE Access}) & LCS, CP & accuracy at different moments, including enrollment \\
+Flores et al.\ 2022 & Comparison of predictive models with balanced classes using SMOTE for the forecast of student dropout in higher education (\emph{Electronics}) & CP, TM & class imbalance (a basic-theme keyword) \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Closest studies: early and enrollment-time prediction}} \\
+Ortiz-Lozano et al.\ 2018 \cite{ortizlozano2018} & University student retention: best time and data to identify undergraduate students at risk of dropout (\emph{Innov.\ Educ.\ Teach.\ Int.}) & LCS, CP (C3) & asks our question directly \\
+Behr et al.\ 2020b & Early prediction of university dropouts -- a random forest approach (\emph{Jahrb.\ Natl.\ Stat.}) & CP (C3) & early prediction with random forests \\
+Cannistrà et al.\ 2021 & Early-predicting dropout of university students: an application of innovative multilevel machine learning and statistical techniques (\emph{Stud.\ High.\ Educ.}) & author impact, social & administrative data at enrollment, Italian group \\
+Opazo et al.\ 2021 & Analysis of first-year university student dropout through machine learning models: a comparison between universities (\emph{Mathematics}) & LCS, H & first-year students; transfer between universities \\
+Álvarez et al.\ 2020 & Predicting computer engineering students' dropout in Cuban higher education with pre-enrollment and early performance data (\emph{J.\ Technol.\ Sci.\ Educ.}) & title, top affiliation & one of the few studies that tests pre-enrollment data explicitly \\
+Sandoval et al.\ 2020 & Early dropout prediction model: a case study of university leveling course students (\emph{Sustainability}) & CP (C3) & very early prediction \\
+Olaya et al.\ 2020 & Uplift modeling for preventing student dropout in higher education (\emph{Decis.\ Support Syst.}) & LCS, CP, H & from prediction to intervention \\
+Respondek et al.\ 2017 \cite{respondek2017} & Perceived academic control and academic emotions predict undergraduate university student success (\emph{Front.\ Psychol.}) & LCS, CC, CP & what enrollment data cannot capture (psychological factors) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Factorial analysis.} Multiple correspondence analysis (MCA) of
+the keywords used in at least ten documents gives a second view that
+does not depend on network clustering (Fig.~\ref{fig:mca}). The first
+two dimensions explain 46.2\% and 21.2\% of the inertia. Dimension~1
+separates \emph{methods} (right: random forest, decision tree, logistic
+regression, class imbalance, feature selection) from \emph{student
+factors} (left: dropout intention, college retention, student
+motivation, gender differences). Dimension~2 separates \emph{online and
+analytics} studies (bottom: learning analytics, early warning systems,
+virtual learning environments, distance education) from
+\emph{integration theory} (top: academic and social integration).
+K-means gives four clusters: (1) ML prediction and analytics, (2)
+persistence and motivation, (3) classic classifiers (SVM, naive Bayes,
+k-NN), at the far right, and (4) Tinto's integration concepts, at the
+top left. The MCA confirms the co-occurrence result: methods and
+explanations are the two poles of the field.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_factorial.pdf}
+\caption{Factorial map of keywords (MCA, four k-means clusters).}
+\label{fig:mca}
+\end{figure}
+
+\subsection{Intellectual structure}
+
+\textbf{Co-citation network.} Two references are co-cited when a later
+paper cites both~\cite{small1973}. The co-citation network of the 30
+most cited references (Fig.~\ref{fig:cocit}) has four clusters, which
+are the schools of thought the field draws on:
+\begin{itemize}
+  \item \textbf{Retention theory} (11 references): Tinto 1975, 1994,
+        2006, 2015; Spady 1970; Bean 1980, 1985; Cabrera 1993; Pascarella
+        1980. Dropout as the result of weak academic and social
+        integration.
+  \item \textbf{Educational data mining and ML} (10): Aulck 2016, Delen
+        2010 and 2011, Breiman 2001, Kemper 2020, Romero 2010, Dekker
+        2009, Del Bonifro 2020, Yükseltürk 2014, Nagy 2018. Dropout as a
+        classification problem.
+  \item \textbf{Psychology of study success} (5): Heublein 2014, Robbins
+        2004, Vossensteyn 2015, Richardson 2012, Respondek 2017.
+        Personality, motivation and study conditions.
+  \item \textbf{Economics of dropout} (4): Aina 2012, Belloc 2009, Behr
+        2020, Ghignoni 2016. Dropout as a decision with costs, often
+        studied with Italian and German administrative data.
+\end{itemize}
+Tinto 1975 is the hub of the network and is co-cited with all four
+groups. The economics cluster is small but close to our project: it uses
+administrative records (similar to enrollment data) and asks which
+student characteristics explain dropout.
+
+
+
+\textbf{Historiograph.} The historiograph~\cite{garfield2004}
+(Fig.~\ref{fig:hist}) shows the direct citations among the 20 most
+locally cited documents. It has 16 links. Two paths stand out. The
+first is a data-mining path from Vizcaíno 2015 and Sivakumar 2016 to the
+Albán and Mauricio review (2019) and Agrusti et al.\ (2019). The second
+runs from Yu et al.\ and Kemper 2020 to Olaya 2020 (uplift modelling),
+Opazo 2021 and De Oliveira 2021, a learning-analytics review that cites
+four of the 20 documents. The graph is sparse: many highly cited papers
+(Respondek, Aina, Behr, Ortiz-Lozano) do not cite each other. The field
+is young and its studies are still parallel rather than cumulative.
+Yu et al.\ is cited by Kemper 2020, which is only possible because the
+real publication year is 2010, not 2021.
+
+
+
+\subsection{Social structure}
+
+\textbf{Countries.} The country collaboration network
+(Fig.~\ref{fig:country}) has five groups:
+\begin{itemize}
+  \item a \textbf{USA-centred} group with Germany, Canada, Israel, Saudi
+        Arabia and Turkey;
+  \item an \textbf{Ibero-American} group around Spain (Chile, Ecuador,
+        Peru, Colombia, Mexico);
+  \item \textbf{Brazil--Portugal};
+  \item a \textbf{Europe--Asia} group (Italy, United Kingdom, China,
+        Netherlands, South Africa);
+  \item \textbf{Australia--Southeast Asia} (Malaysia, Indonesia, Viet
+        Nam).
+\end{itemize}
+The strongest links are only 3--4 co-authored papers (USA--Germany,
+USA--Israel, Spain--Chile, Spain--Ecuador, Malaysia--Indonesia), and
+only 15.5\% of the documents have international co-authors. Language and
+history (Spain with Latin America, Brazil with Portugal) shape
+collaboration more than research topic does.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_country.pdf}
+\caption{Country collaboration network (Louvain clusters; node size =
+documents).}
+\label{fig:country}
+\end{figure}
+
+\textbf{Authors.} The co-authorship network breaks into 497 separate
+components; 83 authors have no co-author in the dataset. The largest
+group (26 authors) forms around Bernardo at the University of Oviedo,
+with partners in Spain, Chile and Portugal. Two other groups have 11
+authors each: the Politecnico di Milano group (Cannistrà, Masci,
+Agasisti, Ieva, Paganoni), which models early dropout with multilevel
+and survival models, and a Tecnológico de Monterrey--Budapest group
+(Ceballos, Molontay, Nagy, Hilliger). Most teams work alone on data from
+their own university, which explains the flat Lotka distribution.
+
+\subsection{Bibliographic coupling}
+
+Two documents are coupled when they cite the same
+references~\cite{kessler1963}. Unlike co-citation, which looks at the
+past, coupling groups the \emph{current} papers. The coupling map of the
+300 most connected documents has three clusters
+(Fig.~\ref{fig:coupling}, Table~\ref{tab:coupling}). Clusters 1 and 2 are
+the method and theory sides found before: \emph{student dropout
+prediction} (143 documents) and \emph{student retention} (143
+documents). Cluster 3 is small (14 documents) but has the highest local
+impact (3.5). It gathers studies of \emph{when} and \emph{with which
+data} dropout can be predicted at university: Ortiz-Lozano 2018, Behr's
+random forest model for early prediction, Sandoval 2020 (early dropout
+in leveling courses) and Singh and Alhulail 2022 (early identification
+with logistic regression). This is the group our project
+belongs to.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=4.6cm, xmin=0.27, xmax=0.395, ymin=2.3, ymax=3.75,
+  xlabel={centrality}, ylabel={local impact}, xtick={0.28,0.30,...,0.38}, ytick={2.4,2.8,...,3.6},
+  /pgf/number format/fixed, ymajorgrids, xmajorgrids, clip=false]
+  \draw[greyline, dashed] (axis cs:0.333,2.3) -- (axis cs:0.333,3.75);
+  \draw[greyline, dashed] (axis cs:0.27,2.94) -- (axis cs:0.395,2.94);
+  \fill[oiBlue, opacity=0.75] (axis cs:0.2951,2.8087) circle[radius=10pt];
+  \fill[oiVerm, opacity=0.75] (axis cs:0.3717,2.5136) circle[radius=10pt];
+  \fill[oiGreen, opacity=0.75] (axis cs:0.3322,3.5019) circle[radius=3.2pt];
+  \node[font=\tiny, text=ink, anchor=west, align=left] at (axis cs:0.301,2.95) {\textbf{C1} dropout prediction\\143 docs};
+  \node[font=\tiny, text=ink, anchor=east, align=right] at (axis cs:0.364,2.40) {\textbf{C2} student retention\\143 docs};
+  \node[font=\tiny, text=ink, anchor=west, align=left] at (axis cs:0.336,3.50) {\textbf{C3} university dropout /\\academic performance, 14 docs};
+\end{axis}
+\end{tikzpicture}
+\caption{Bibliographic coupling map of documents (Louvain; bubble area
+$\propto$ documents; dashed lines at the means).}
+\label{fig:coupling}
+\end{figure}
+
+\begin{table}[t]
+\caption{Coupling clusters and their most central documents
+(normalised local citation score).}
+\label{tab:coupling}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Cluster} & \textbf{Top documents} \\
+\midrule
+C1 prediction & Kemper 2020; Nurmalitasari 2023; Song 2023 (all-year model); Mubarak 2020; Fernández-García 2021; Flores 2022 (SMOTE); Abu-Oda 2015 \\
+C2 retention & Respondek 2017; Behr 2020 (review); Yu 2010; Aina 2021; Suhlmann 2018; Kerby 2015; Olaya 2020 \\
+C3 timing / data & Ortiz-Lozano 2018; Singh 2022; Behr 2020 (random forest); Sandoval 2020; Albornoz 2022; Kocsis 2024 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Synthesis: what mattered and what to read next}
+
+Not every analysis was equally useful. The \textbf{thematic map},
+\textbf{co-citation network} and \textbf{coupling map} gave the most
+insight: they agree on a two-sided field (theory vs.\ methods) and show
+where enrollment-time prediction sits. The \textbf{thematic evolution}
+and \textbf{RPYS} added the time dimension. Bradford's and Lotka's laws
+and the collaboration networks describe the field but do not change what
+we read. The factorial map mainly confirmed the network results.
+
+To choose the documents for the next step (RQ5), we kept those selected
+by at least two analyses (local citations, co-citation, coupling,
+historiograph, thematic map) or directly about enrollment-time or
+early prediction. For the last group we also searched the titles of the
+dataset for pre-enrollment terms; only two titles use them, and one of
+them (Álvarez et al.\ 2020) is on the list. Table~\ref{tab:reading} gives the resulting list. It
+has three parts: the theory to justify our features, the methods to use
+as a baseline, and the closest studies to compare with.
+
+
+
+%=====================================================================
+\section{Similar Work}
+\label{sec:similar}
+%=====================================================================
+
+Two recent bibliometric studies cover parts of our topic. Radulescu and
+Balas~\cite{radulescu2026} analysed 352 Scopus documents on explainable
+early warning systems for dropout and found four keyword clusters, with
+machine learning and explainability as the growing themes; our thematic
+evolution shows the same move towards explainable AI and boosting in
+2023--2024. Gök et al.~\cite{gok2024} mapped 5{,}277 Web of Science papers
+on student retention published between 1914 and 2022 and found that
+about two thirds come from the USA and that Tinto is the central
+reference. Our corpus is smaller and more technical (prediction is part
+of the query), so the USA share is lower (77 of 449 documents with a
+known country) and Spain and Latin America are more visible, but Tinto
+is the hub of our co-citation network as well.
+
+The dataset also contains narrative and systematic reviews: Behr et
+al.~\cite{behr2020} and Aina et al.~\cite{aina2021} review the causes of
+dropout, Albán and Mauricio (2019) review data-mining studies, and
+De Oliveira et al.\ (2021) review learning analytics for dropout
+prevention. These reviews summarise findings but do not map the
+structure of the field. Compared to them, this report adds a
+reproducible, cleaned dataset and shows how the theory and method
+communities connect.
+
+%=====================================================================
+\section{Conclusions}
+\label{sec:concl}
+%=====================================================================
+
+The science-mapping analysis answers the five research questions:
+\begin{itemize}
+  \item \textbf{RQ1.} The core is small and young: 56 Bradford core
+        sources out of 421, led by \emph{Frontiers in Education} and the
+        \emph{Journal of College Student Retention}. Authorship is very
+        spread out (90.6\% of authors have one paper). The USA, Spain,
+        Germany and Brazil publish most, and Spanish and Latin American
+        universities are the most productive institutions.
+  \item \textbf{RQ2.} The conceptual structure has two poles, student
+        factors and prediction methods, plus an applied analytics
+        theme. Methods have moved from decision trees to random forests,
+        boosting and explainable models. Enrollment-time variables
+        belong to the motor theme \emph{first-year students}, which is
+        better connected to theory than to the method theme.
+  \item \textbf{RQ3.} The field builds on four schools: retention theory
+        (Tinto, Spady, Bean), educational data mining and ML (Delen,
+        Dekker, Aulck, Romero, Kemper), the psychology of study success
+        and the economics of dropout.
+  \item \textbf{RQ4.} Collaboration is weak and organised by language
+        (Ibero-American, Brazil--Portugal, USA-centred groups). Most
+        teams work alone on their own university's data.
+  \item \textbf{RQ5.} Nineteen documents, chosen because several analyses
+        point to them, form the reading list (Table~\ref{tab:reading}).
+\end{itemize}
+
+\textbf{Limitations.} The study uses one database. OpenAlex keywords are
+assigned automatically, so some are misleading (\emph{school dropout} on
+university papers), and the cleaning could only partly correct them.
+Some metadata is wrong or missing: Yu et al.\ is dated 2021 instead of
+2010, and 139 documents have no corresponding-author country. The
+result of the query also changes over time (588 records on 10 November,
+618 on 2 December 2026), so the dataset is a snapshot. Finally, the
+cleaning decisions in OpenRefine are human judgements; they are
+documented in the operation histories and decision log so others can
+check them.
+
+%=====================================================================
+\begin{thebibliography}{00}
+
+\bibitem{priem2022}
+J.~Priem, H.~Piwowar, and R.~Orr, ``OpenAlex: A fully-open index of
+scholarly works, authors, venues, institutions, and concepts,''
+arXiv:2205.01833, 2022.
+
+\bibitem{donthu2021}
+N.~Donthu, S.~Kumar, D.~Mukherjee, N.~Pandey, and W.~M. Lim, ``How to
+conduct a bibliometric analysis: An overview and guidelines,''
+\textit{Journal of Business Research}, vol.~133, pp.~285--296, 2021.
+
+\bibitem{aria2017}
+M.~Aria and C.~Cuccurullo, ``bibliometrix: An R-tool for comprehensive
+science mapping analysis,'' \textit{Journal of Informetrics}, vol.~11,
+no.~4, pp.~959--975, 2017.
+
+\bibitem{eric}
+Institute of Education Sciences, ``ERIC Thesaurus.'' [Online]. Available:
+\url{https://eric.ed.gov/?ti=all}
+
+\bibitem{unesco}
+UNESCO, ``UNESCO Thesaurus.'' [Online]. Available:
+\url{https://vocabularies.unesco.org}
+
+\bibitem{acmccs}
+ACM, ``The 2012 ACM Computing Classification System.'' [Online].
+Available: \url{https://dl.acm.org/ccs}
+
+\bibitem{ieeetax}
+IEEE, ``IEEE Taxonomy,'' IEEE Thesaurus and Taxonomy. [Online]. Available:
+\url{https://www.ieee.org/publications/services/thesaurus.html}
+
+\bibitem{alperin2024}
+J.~P. Alperin, J.~Portenoy, K.~Demes, V.~Larivi\`{e}re, and S.~Haustein,
+``An analysis of the suitability of OpenAlex for bibliometric analyses,''
+arXiv:2404.17663, 2024.
+
+\bibitem{culbert2024}
+J.~Culbert, A.~Hobert, N.~Jahn, N.~Haupka, M.~Schmidt, P.~Donner, and
+P.~Mayr, ``Reference coverage analysis of OpenAlex compared to Web of
+Science and Scopus,'' arXiv:2401.16359, 2024.
+
+\bibitem{vaneck2009}
+N.~J. van Eck and L.~Waltman, ``How to normalize cooccurrence data? An
+analysis of some well-known similarity measures,'' \textit{Journal of the
+American Society for Information Science and Technology}, vol.~60, no.~8,
+pp.~1635--1651, 2009.
+
+\bibitem{blondel2008}
+V.~D. Blondel, J.-L. Guillaume, R.~Lambiotte, and E.~Lefebvre, ``Fast
+unfolding of communities in large networks,'' \textit{Journal of
+Statistical Mechanics: Theory and Experiment}, P10008, 2008.
+
+\bibitem{bradford1934}
+S.~C. Bradford, ``Sources of information on specific subjects,''
+\textit{Engineering}, vol.~137, pp.~85--86, 1934.
+
+\bibitem{lotka1926}
+A.~J. Lotka, ``The frequency distribution of scientific productivity,''
+\textit{Journal of the Washington Academy of Sciences}, vol.~16, no.~12,
+pp.~317--323, 1926.
+
+\bibitem{marx2014}
+W.~Marx, L.~Bornmann, A.~Barth, and L.~Leydesdorff, ``Detecting the
+historical roots of research fields by reference publication year
+spectroscopy (RPYS),'' \textit{Journal of the Association for Information
+Science and Technology}, vol.~65, no.~4, pp.~751--764, 2014.
+
+\bibitem{cobo2011}
+M.~J. Cobo, A.~G. L\'{o}pez-Herrera, E.~Herrera-Viedma, and F.~Herrera,
+``An approach for detecting, quantifying, and visualizing the evolution
+of a research field: A practical application to the Fuzzy Sets Theory
+field,'' \textit{Journal of Informetrics}, vol.~5, no.~1, pp.~146--166,
+2011.
+
+\bibitem{callon1991}
+M.~Callon, J.~P. Courtial, and F.~Laville, ``Co-word analysis as a tool
+for describing the network of interactions between basic and
+technological research: The case of polymer chemistry,''
+\textit{Scientometrics}, vol.~22, no.~1, pp.~155--205, 1991.
+
+\bibitem{small1973}
+H.~Small, ``Co-citation in the scientific literature: A new measure of
+the relationship between two documents,'' \textit{Journal of the American
+Society for Information Science}, vol.~24, no.~4, pp.~265--269, 1973.
+
+\bibitem{garfield2004}
+E.~Garfield, ``Historiographic mapping of knowledge domains
+literature,'' \textit{Journal of Information Science}, vol.~30, no.~2,
+pp.~119--145, 2004.
+
+\bibitem{kessler1963}
+M.~M. Kessler, ``Bibliographic coupling between scientific papers,''
+\textit{American Documentation}, vol.~14, no.~1, pp.~10--25, 1963.
+
+\bibitem{kemper2020}
+L.~Kemper, G.~Vorhoff, and B.~U. Wigger, ``Predicting student dropout: A
+machine learning approach,'' \textit{European Journal of Higher
+Education}, vol.~10, no.~1, pp.~28--47, 2020.
+
+\bibitem{fernandez2021}
+A.~J. Fern\'{a}ndez-Garc\'{i}a, J.~C. Preciado, F.~Melchor,
+R.~Rodr\'{i}guez-Echeverr\'{i}a, J.~M. Conejero, and
+F.~S\'{a}nchez-Figueroa, ``A real-life machine learning experience for
+predicting university dropout at different stages using academic
+data,'' \textit{IEEE Access}, vol.~9, 2021, doi: 10.1109/ACCESS.2021.3115851.
+
+\bibitem{behr2020}
+A.~Behr, M.~Giese, H.~D. Teguim Kamdjou, and K.~Theune, ``Dropping out
+of university: A literature review,'' \textit{Review of Education},
+vol.~8, no.~2, pp.~614--652, 2020.
+
+\bibitem{aina2021}
+C.~Aina, E.~Baici, G.~Casalone, and F.~Pastore, ``The determinants of
+university dropout: A review of the socio-economic literature,''
+\textit{Socio-Economic Planning Sciences}, vol.~79, 101102, 2022.
+
+\bibitem{respondek2017}
+L.~Respondek, T.~Seufert, R.~Stupnisky, and U.~E. Nett, ``Perceived
+academic control and academic emotions predict undergraduate university
+student success: Examining effects on dropout intention and
+achievement,'' \textit{Frontiers in Psychology}, vol.~8, 243, 2017.
+
+\bibitem{ortizlozano2018}
+J.~M. Ortiz-Lozano, A.~R\'{u}a Vieites, P.~Bilbao Calabuig, and
+M.~Casades\'{u}s Fa, ``University student retention: Best time and data
+to identify undergraduate students at risk of dropout,''
+\textit{Innovations in Education and Teaching International}, 2018,
+doi: 10.1080/14703297.2018.1502090.
+
+\bibitem{tinto1975}
+V.~Tinto, ``Dropout from higher education: A theoretical synthesis of
+recent research,'' \textit{Review of Educational Research}, vol.~45,
+no.~1, pp.~89--125, 1975.
+
+\bibitem{aulck2016}
+L.~Aulck, N.~Velagapudi, J.~Blumenstock, and J.~West, ``Predicting
+student dropout in higher education,'' arXiv:1606.06364, 2016.
+
+\bibitem{delen2010}
+D.~Delen, ``A comparative analysis of machine learning techniques for
+student retention management,'' \textit{Decision Support Systems},
+vol.~49, no.~4, pp.~498--506, 2010.
+
+\bibitem{romero2010}
+C.~Romero and S.~Ventura, ``Educational data mining: A review of the
+state of the art,'' \textit{IEEE Transactions on Systems, Man, and
+Cybernetics, Part C}, vol.~40, no.~6, pp.~601--618, 2010.
+
+\bibitem{radulescu2026}
+D.~A. Radulescu and V.~E. Balas, ``Explainable early warning systems for
+student dropout prediction: Insights from a bibliometric analysis,''
+\textit{International Journal of Computers Communications \& Control},
+vol.~21, no.~4, 2026.
+
+\bibitem{gok2024}
+E.~G\"{o}k, B.~S. G\"{u}r, M.~\c{S}. Belliba\c{s}, and M.~\"{O}zt\"{u}rk,
+``Science mapping the knowledge base on student retention in higher
+education: A bibliometric review of research papers from 1914--2022,''
+\textit{Journal of University Research}, vol.~7, no.~4, pp.~348--362,
+2024.
+
+\end{thebibliography}
+
+\end{document}

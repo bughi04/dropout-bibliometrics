@@ -1,0 +1,141 @@
+---
+title: "Methodology"
+description: "Keywords, database, query, reference values, PRISMA 2020 flow, data cleaning and the choice of analyses."
+---
+
+```{r}
+#| label: setup
+library(knitr)
+tab <- function(f) read.csv(file.path("output/tables", f), check.names = FALSE, encoding = "UTF-8")
+```
+
+## Workflow
+
+```{mermaid}
+%%| fig-cap: "Workflow of the study; the numbers are the scripts in `scripts/`."
+flowchart LR
+  A["OpenAlex<br/>618 records<br/>(00–01)"] --> B["Screening<br/>588 records<br/>(02)"]
+  B --> C["OpenRefine<br/>cleaning<br/>(03–05)"]
+  C --> D["bibliometrix<br/>analyses<br/>(06–07)"]
+  D --> E["Figures<br/>PRISMA, paper<br/>(08–12)"]
+  E --> F["Reference<br/>check<br/>(11)"]
+```
+
+## Keywords
+
+The search terms come from a keyword matrix in which every concept was checked against four
+controlled vocabularies: the ERIC Thesaurus, the UNESCO Thesaurus, the ACM Computing
+Classification System (2012) and the IEEE Taxonomy.
+
+| Concept | Terms used in the query |
+|---|---|
+| (A) Outcome | dropout, drop-out, attrition, at-risk student, student retention |
+| (B) Method | machine learning, deep learning, data mining, learning analytics, early warning, prediction, predictive, classification |
+| (C) Population | university, higher education, college, undergraduate, tertiary education |
+| (D) Timing | early prediction, first-year students, admission data: no vocabulary term, so **not** a search block; studied in the maps instead |
+
+## Database and query
+
+**OpenAlex** was the only database. It is open (CC0), so the full raw data can be shared in the
+repository; its API makes the search exactly repeatable; its coverage is larger than Scopus; and
+bibliometrix imports it directly.
+
+```text
+https://api.openalex.org/works?filter=
+publication_year:2015-2024,
+language:en,
+type:article|review|book-chapter,
+title.search:(dropout OR "drop-out" OR attrition
+  OR "at-risk student" OR "student retention")
+  NOT (patient OR patients OR therapy OR treatment
+  OR employee OR employees OR trial OR clinic),
+title_and_abstract.search:("machine learning"
+  OR "deep learning" OR "data mining" OR "early warning"
+  OR "learning analytics" OR prediction OR predictive
+  OR classification)
+  AND (university OR "higher education" OR college
+  OR undergraduate OR "tertiary education")
+  NOT MOOC NOT MOOCs
+```
+
+Records were downloaded with all fields, one request series per year, on
+**2 December 2026, 09:35 UTC**. Because OpenAlex references are only IDs, the 13,264 cited works
+were downloaded as well, so bibliometrix can build reference strings for co-citation analysis.
+
+### Reference values as retrieved
+
+```{r}
+#| label: tbl-retrieval
+#| tbl-cap: "Records returned by the query on 2 Dec 2026, by publication year. A rerun of the same query gives different numbers because OpenAlex is updated daily (588 records on 10 Nov 2026)."
+r <- read.csv("reference_values/retrieval_by_year.csv")
+r <- rbind(r, data.frame(year = "Total", records = sum(r$records)))
+kable(t(setNames(r$records, r$year)), align = "r")
+```
+
+## PRISMA 2020 flow
+
+```{r}
+#| label: tbl-prisma
+#| tbl-cap: "PRISMA 2020 counts (written by `scripts/02_screen.R`)."
+p <- tab("prisma_counts.csv")
+p$stage <- c("Records identified (OpenAlex)", "Duplicates removed", "Records screened (titles)",
+             "Excluded: non-English title", "Excluded: off-topic", "Excluded: school level only",
+             "Records excluded (total)", "Documents included")
+kable(p, col.names = c("Stage", "n"))
+```
+
+![PRISMA 2020 flow diagram, drawn with the PRISMA2020 R package (`scripts/12_prisma_flow.R`). A bibliometric study works on metadata, so the full-text report boxes are not applicable (NA).](../output/figures/prisma_flow.png){width=85% fig-alt="PRISMA flow: 618 identified, 7 duplicates removed, 611 screened, 23 excluded, 588 included."}
+
+Exclusion rules are regular expressions on the titles (see
+[step 02](https://github.com/bughi04/dropout-bibliometrics/blob/main/steps/02_screening.md));
+the excluded records with their reasons are in `output/tables/screening_excluded.csv`.
+
+## Data cleaning with OpenRefine
+
+The keywords, authors, affiliations and sources were exported as one row per value and cleaned
+in OpenRefine 3.10 with its four clustering methods (fingerprint, n-gram fingerprint,
+metaphone3, Levenshtein). Every proposed cluster was checked by hand; a 97-entry thesaurus
+joined variants of the same method (e.g. XGBoost, AdaBoost, LightGBM → *boosting*).
+
+```{r}
+#| label: tbl-cleaning
+#| tbl-cap: "Effect of the OpenRefine cleaning (`openrefine/cleaning_summary.csv`)."
+cs <- read.csv("openrefine/cleaning_summary.csv")
+cs$proposed <- rowSums(cs[, grep("^clusters_", names(cs))])
+kable(cs[, c("field", "rows", "distinct_before", "distinct_after", "cells_changed", "proposed")],
+      col.names = c("Field", "Rows", "Distinct before", "Distinct after", "Cells changed", "Clusters proposed"),
+      format.args = list(big.mark = ","))
+```
+
+Only **21 of 243** proposed clusters were accepted. Most rejected clusters join different
+concepts that sound alike:
+
+| Merged | Kept apart |
+|---|---|
+| random forest comparison → random forest | institutional factors / institutional support |
+| gradient boosting decision tree → boosting | predictors of dropout / predictors of retention |
+| Julio Laria Menchaca → Julio Laria-Menchaca | motivation / amotivation |
+| Amsterdam UMC location VU Amsterdam → Amsterdam UMC | Jung Hun Lee / Jung-Hun Lee (no shared evidence) |
+
+Every decision is in `openrefine/cluster_decisions.csv`, and the OpenRefine operation history of
+each field (`openrefine/history/*.json`) can be re-applied in the OpenRefine interface
+(*Undo / Redo → Apply*).
+
+## Analyses and why they were chosen
+
+| biblioshiny menu | Analysis | Settings | Why it matters here |
+|---|---|---|---|
+| Overview, Sources, Authors | Main information, Bradford's law, Lotka's law, local h-index | | size, core journals, concentration (RQ1) |
+| Documents | local citations, RPYS, trend topics | min. frequency 5 | what the field itself relies on; its historical roots |
+| Conceptual structure | co-occurrence network | 40 keywords, Louvain | how the query concepts connect (RQ2) |
+| | thematic map | 200 keywords, min. freq. 4, query terms removed | motor, basic, niche and emerging themes |
+| | thematic evolution | cuts 2019 / 2022 | change over three periods |
+| | factorial analysis (MCA) | keywords in ≥ 10 documents | a second view of the themes |
+| Intellectual structure | co-citation network, historiograph | 30 references; 20 documents | schools of thought (RQ3) |
+| Social structure | country and author collaboration | | who works with whom (RQ4) |
+| Clustering by coupling | bibliographic coupling of documents | 300 documents, local impact | current research fronts and their core papers |
+
+Two settings apply everywhere: the **query terms** (*student retention, higher education,
+university dropout, …*) are removed from the thematic map, evolution and MCA, because they occur
+in almost every paper and link every theme to every other; and **Louvain** clustering is used,
+because the default *walktrap* produced one giant cluster.

@@ -1,0 +1,121 @@
+---
+title: "What does research on university dropout prediction look like?"
+subtitle: "A reproducible science-mapping study of 588 OpenAlex documents (2015–2024)"
+author: "Bogdan Mitroi, Faculty of Computer Science, West University of Timișoara"
+date: "2026-12-15"
+toc: false
+---
+
+::: {.lead-q}
+The project behind this study asks: **can the data a university has on the day a student
+enrolls predict who will drop out?** Before building a model, this study maps the literature:
+which themes, methods, theories and research groups exist, and where enrollment-time prediction
+fits.
+:::
+
+![Graphical abstract. [PDF version](graphical_abstract/graphical_abstract.pdf)](graphical_abstract/graphical_abstract.png){fig-alt="Graphical abstract: the method (618 to 588 papers, OpenRefine cleaning, bibliometrix science mapping) and four key findings with their numbers."}
+
+## Highlights
+
+1. A cleaned OpenAlex corpus of 588 papers maps research on university dropout prediction, 2015–2024.
+2. Methods moved from single decision trees to random forests, boosting and explainable AI.
+3. Tinto's 1975 retention theory is still the hub of the field: 24% of the papers cite it.
+4. Only 2 of 588 titles mention pre-enrollment data: prediction at enrollment is under-explored.
+5. A small "timing and data" research front (14 papers) has the highest local impact (3.50).
+
+```{r}
+#| label: kpis
+mi <- read.csv("output/tables/main_information.csv")
+v <- function(x) mi$Results[mi$Description == x]
+```
+
+::: {.kpi-row}
+::: {.kpi}
+::: {.n}
+`r v("Documents")`
+:::
+::: {.l}
+documents (2015–2024)
+:::
+:::
+::: {.kpi}
+::: {.n}
+`r v("Sources (Journals, Books, etc)")`
+:::
+::: {.l}
+sources
+:::
+:::
+::: {.kpi}
+::: {.n}
+`r format(as.integer(v("Authors")), big.mark = ",")`
+:::
+::: {.l}
+authors
+:::
+:::
+::: {.kpi}
+::: {.n}
+`r v("Annual Growth Rate %")`%
+:::
+::: {.l}
+annual growth of publications
+:::
+:::
+::: {.kpi}
+::: {.n}
+`r format(as.integer(v("References")), big.mark = ",")`
+:::
+::: {.l}
+distinct cited references
+:::
+:::
+:::
+
+## Main findings
+
+::: {.finding}
+**The field has two roots.** Retention theory (Tinto, Spady, Bean, 1970–1985) and machine
+learning (Delen, Dekker, Aulck, Romero, 2009–2016) form the two largest schools in the
+co-citation network. Tinto's 1975 synthesis is the hub that links all four schools.
+[Co-citation →](site/results.qmd#co-citation-network)
+:::
+
+::: {.finding}
+**Methods are moving to ensembles and explainable models.** The *decision tree* theme dominated
+2020–2022 (274 keyword occurrences); in 2023–2024 it split into *random forest* (139) and
+*at-risk students* (149, with boosting, explainable AI and early warning).
+[Thematic evolution →](site/results.qmd#thematic-evolution)
+:::
+
+::: {.finding}
+**Enrollment data is a well-developed theme, but rarely combined with current ML.** The motor
+theme *first-year students* holds exactly the enrollment variables (high-school GPA, SAT scores,
+financial aid, first-generation status). It is linked to the theory side more than to the
+machine-learning theme, and only 2 of 588 titles mention pre-enrollment data.
+[Thematic map →](site/results.qmd#thematic-map)
+:::
+
+::: {.finding}
+**Collaboration is weak.** 90.6% of authors have one paper in the corpus, only 15.5% of papers
+are international, and collaboration follows language (Spain with Latin America, Brazil with
+Portugal). [Social structure →](site/results.qmd#social-structure)
+:::
+
+## Research questions
+
+| | Question | Answered by |
+|---|---|---|
+| RQ1 | Which sources, authors, institutions and countries form the core of the field? | Sources, authors, Bradford, Lotka |
+| RQ2 | Which themes exist, how developed are they, and how did they change? | Co-occurrence, thematic map, thematic evolution, factorial analysis |
+| RQ3 | Which earlier works does the field build on? | Co-citation, historiograph, RPYS |
+| RQ4 | Who collaborates with whom? | Country and author collaboration networks |
+| RQ5 | Which documents are the most relevant to read next? | [Reading list](site/reading-list.qmd), chosen by several analyses |
+
+## Everything here is reproducible
+
+All data (OpenAlex is CC0), every script, the OpenRefine operation histories and the tested
+environments are in the [GitHub repository](https://github.com/bughi04/dropout-bibliometrics).
+One command reruns the study and checks the result against the published reference values;
+see [Reproduce](site/reproduce.qmd). The full paper is available as
+[PDF](paper/report.pdf).

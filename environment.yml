@@ -1,0 +1,45 @@
+# Conda environment for the whole pipeline (R + bibliometrix, OpenRefine, Quarto).
+# Create with:   conda env create -f environment.yml      (or mamba / micromamba)
+# Then:          conda activate dropout-biblio
+#                Rscript setup/install_r_extras.R          (PRISMA2020, not on conda-forge)
+#                pip install -r requirements.txt           (Python part)
+# Tested on Linux x86-64 with micromamba 2.x on 15 Dec 2026.
+name: dropout-biblio
+channels:
+  - conda-forge
+dependencies:
+  # R and the packages used by scripts/*.R
+  - r-base=4.5.3
+  - r-bibliometrix=5.6.0
+  - r-jsonlite=2.0.0
+  - r-dplyr=1.2.1
+  - r-ggplot2=4.0.4
+  - r-igraph=2.3.4
+  - r-matrix=1.7_6
+  - r-knitr=1.52
+  - r-rmarkdown=2.32
+  # dependencies of PRISMA2020 (installed by setup/install_r_extras.R)
+  - r-diagrammer
+  - r-diagrammersvg
+  - r-rsvg
+  - r-dt
+  - r-shiny
+  - r-shinyjs
+  - r-rio
+  - r-progress
+  - r-xml2
+  - r-bslib
+  - r-zip
+  - r-cpp11
+  - r-htmlwidgets
+  - r-stringr
+  - r-scales
+  - r-remotes
+  - libwebp
+  # OpenRefine (data cleaning server) and its Java runtime
+  - openrefine=3.10.1
+  - openjdk=21
+  # Quarto (website) and Python
+  - quarto=1.11.9
+  - python=3.12
+  - pip
